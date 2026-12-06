@@ -4,12 +4,128 @@
   "audio": "bg-01-04/voice.wav",
   "timings": "bg-01-04/timings.json",
   "scenes": [
-    { "type": "title", "from": 0.0, "to": 3.5,
-      "props": { "book_chip": "<BOOK · ID>", "deva": ["<line 1>"], "latin": "<Latin subtitle>" } },
-    { "type": "hook", "from": 3.5, "to": 8.0,
-      "props": { "eyebrow": "<small line>", "headline": "<BIG>", "chip": "<chip>" } },
-    { "type": "outro", "from": 40.0, "to": 46.0,
-      "props": { "left_char": "krishna", "right_char": "arjuna", "halo_svg": "lotus",
-                 "headline": "<final line>", "chips": ["<chip 1>", "<chip 2>"] } }
-  ]
+    {
+      "type": "title",
+      "from": 0.0,
+      "to": 9.2,
+      "props": {
+        "book_chip": "BHAGAVAD GITA · 1.4–6",
+        "deva": [
+          "अत्र शूरा महेष्वासा",
+          "भीमार्जुनसमा युधि ।",
+          "युयुधानो विराटश्च",
+          "द्रुपदश्च महारथः ॥४॥"
+        ],
+        "latin": "Bhagavad Gita 1.4–6 · the roll call, chanted"
+      }
+    },
+    {
+      "type": "hook",
+      "cue": "The prince reads the enemy",
+      "from": 9.2,
+      "to": 14.0,
+      "props": {
+        "eyebrow": "VERSES 1.4 – 1.6",
+        "headline": "FEAR HAS A VOLUME",
+        "chip": "A ROLL CALL IS A CONFESSION"
+      }
+    },
+    {
+      "type": "spotlight",
+      "cue": "Duryodhana keeps speaking",
+      "from": 14.0,
+      "to": 20.0,
+      "props": {
+        "char": "duryodhana",
+        "pose": "idle",
+        "background": "bg_battlefield",
+        "eyebrow": "THE PRINCE",
+        "headline": "COUNTS THE ENEMY OUT LOUD",
+        "glow": "hot"
+      },
+      "music": "low"
+    },
+    {
+      "type": "two_armies",
+      "cue": "Yuyudhana",
+      "from": 20.0,
+      "to": 32.0,
+      "props": {
+        "left_army": "army_kaurava",
+        "right_army": "army_pandava",
+        "keyword": "FOURTEEN MAHĀRATHĪS",
+        "background": "bg_battlefield_dusk"
+      },
+      "music": "swell"
+    },
+    {
+      "type": "verse_plaque",
+      "cue": "Each one the text",
+      "from": 32.0,
+      "to": 37.0,
+      "props": {
+        "deva": ["महारथी"],
+        "latin": "mahārathī",
+        "highlighted_words": ["1 WARRIOR = 10,000 MEN"],
+        "caption": "EQUAL TO TEN THOUSAND"
+      },
+      "music": "drop"
+    },
+    {
+      "type": "reflection",
+      "cue": "The army grows in his",
+      "from": 37.0,
+      "to": 44.0,
+      "props": {
+        "glyph_svg": "inverted_tree",
+        "left":  { "char": "duryodhana", "pose": "idle" },
+        "right": { "char": "drona",      "pose": "idle" },
+        "dividing_line": false
+      },
+      "music": "low"
+    },
+    {
+      "type": "emphasis",
+      "cue": "Fear counts",
+      "from": 44.0,
+      "to": 50.0,
+      "props": {
+        "big_text": "FEAR COUNTS",
+        "sub_text": "COURAGE GOES QUIET",
+        "halo_color": "hot"
+      },
+      "music": "swell"
+    },
+    {
+      "type": "outro",
+      "cue": "What names do you",
+      "from": 50.0,
+      "to": 57.0,
+      "props": {
+        "left_char": "krishna",
+        "right_char": "arjuna",
+        "halo_svg": "lotus",
+        "headline": "WHAT NAMES DO YOU LIST WHEN YOU'RE AFRAID?",
+        "chips": ["TELL ME IN THE COMMENTS", "NEXT · VERSE 1.7"]
+      },
+      "music": "swell"
+    }
+  ],
+  "sfx_cues": [
+    {
+      "cue": "Yuyudhana",
+      "kind": "wind",
+      "db": -14,
+      "offset": 0.2
+    },
+    {
+      "cue": "Fear counts",
+      "kind": "heartbeat",
+      "db": -9
+    }
+  ],
+  "caption_keywords": {
+    "hot": ["fear", "shrinking", "roll", "call", "confession", "quiet", "afraid", "shaking"],
+    "cool": ["pandava", "duryodhana", "maharathi", "yuyudhana", "virata", "drupad", "abhimanyu", "draupadi"]
+  }
 }

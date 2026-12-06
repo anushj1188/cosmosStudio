@@ -166,12 +166,10 @@ const TagChip: React.FC<{ x: number; y: number; tint: string; fg: string; shown:
 );
 
 const ChannelBug: React.FC<{ label: string }> = ({ label }) => (
-  <div style={{
-    position: "absolute", top: 28, right: 28, width: 56, height: 56, borderRadius: "50%",
-    background: "radial-gradient(circle at 35% 30%, #ffe27a 0%, #b8801a 100%)",
-    color: "#1a1332", fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 30,
-    lineHeight: "56px", textAlign: "center", boxShadow: "0 4px 14px rgba(0,0,0,.6)",
-  }}>{label}</div>
+  <Img src={staticFile("brand_logo.svg")} style={{
+    position: "absolute", top: 28, right: 28, width: 72, height: 72,
+    borderRadius: "50%", boxShadow: "0 4px 14px rgba(0,0,0,.6)",
+  }} />
 );
 
 // Scroll-plaque used in SceneTitle — gold rollers + cream parchment + multi-line verse.

@@ -7,70 +7,183 @@
     {
       "type": "title",
       "from": 0.0,
-      "to": 3.5,
+      "to": 12.57,
       "props": {
         "book_chip": "BHAGAVAD GITA · 1.2",
         "deva": [
-          "सञ्जय उवाच",
           "दृष्ट्वा तु पाण्डवानीकं",
-          "व्यूढं दुर्योधनस्तदा",
-          "आचार्यमुपसङ्गम्य राजा वचनमब्रवीत् ॥२॥"
+          "व्यूढं दुर्योधनस्तदा ।",
+          "आचार्यमुपसङ्गम्य",
+          "राजा वचनमब्रवीत् ॥२॥"
         ],
-        "latin": "Bhagavad Gita 1.2 · Sanjay said"
+        "latin": "Bhagavad Gita 1.2 · the verse, chanted"
       }
     },
     {
       "type": "hook",
-      "from": 3.5,
-      "to": 8.0,
+      "cue": "The cruel prince loses",
+      "from": 12.57,
+      "to": 19.24,
       "props": {
-        "eyebrow": "A KING WHO",
-        "headline": "DEMANDED WAR",
-        "chip": "NOW WALKS AFRAID"
+        "eyebrow": "VERSE 1.2",
+        "headline": "THE VILLAIN SHAKES",
+        "chip": "A PRINCE LOSES HIS NERVE"
       }
     },
     {
       "type": "two_armies",
-      "from": 8.0,
-      "to": 14.0,
+      "cue": "On the battlefield",
+      "from": 19.24,
+      "to": 29.14,
       "props": {
-        "left_army": "army_pandava",
+        "left_army": "army_kaurava",
         "right_army": "army_pandava",
-        "keyword": "PANDAVA ARMY",
+        "keyword": "PĀṆḌAVA ARRAY",
         "background": "bg_battlefield_dusk"
-      }
+      },
+      "music": "swell"
+    },
+    {
+      "type": "spotlight",
+      "cue": "The army is larger",
+      "from": 29.14,
+      "to": 36.1,
+      "props": {
+        "char": "duryodhana",
+        "pose": "idle",
+        "background": "bg_battlefield",
+        "eyebrow": "DURYODHANA SEES",
+        "headline": "LARGER THAN HE THOUGHT",
+        "glow": "hot"
+      },
+      "music": "low"
     },
     {
       "type": "dialogue",
-      "from": 14.0,
-      "to": 26.0,
+      "cue": "He walks to Dronacharya",
+      "from": 36.1,
+      "to": 41.35,
       "props": {
-        "left":  { "char": "duryodhana", "pose": "idle", "label": "DURYODHANA", "chip_tint": "maroon" },
-        "right": { "char": "drona",      "pose": "idle", "label": "DRONA · TEACHER", "chip_tint": "cool" },
-        "background": "bg_palace"
-      }
+        "left": {
+          "char": "duryodhana",
+          "pose": "idle",
+          "label": "KING DURYODHANA",
+          "chip_tint": "maroon"
+        },
+        "right": {
+          "char": "drona",
+          "pose": "idle",
+          "label": "GURU DRONACHARYA",
+          "chip_tint": "cool"
+        },
+        "background": "bg_battlefield"
+      },
+      "music": "low"
     },
     {
-      "type": "dialogue",
-      "from": 26.0,
-      "to": 36.0,
+      "type": "emphasis",
+      "cue": "But the move",
+      "from": 41.35,
+      "to": 47.86,
       "props": {
-        "left":  { "char": "dhritarashtra", "pose": "dhrit_listening",   "label": "BLIND KING",    "chip_tint": "maroon" },
-        "right": { "char": "sanjaya",       "pose": "sanjaya_reporting", "label": "DIVINE SIGHT",  "chip_tint": "cool", "icon": "👁" },
-        "background": "bg_palace"
-      }
+        "big_text": "RESPECT",
+        "sub_text": "AS A MASK FOR FEAR",
+        "halo_color": "hot"
+      },
+      "music": "swell"
+    },
+    {
+      "type": "reflection",
+      "cue": "The next nine verses",
+      "from": 47.86,
+      "to": 58.78,
+      "props": {
+        "glyph_svg": "inverted_tree",
+        "left": {
+          "char": "duryodhana",
+          "pose": "idle"
+        },
+        "right": {
+          "char": "drona",
+          "pose": "idle"
+        },
+        "dividing_line": false
+      },
+      "music": "low"
     },
     {
       "type": "outro",
-      "from": 36.0,
-      "to": 45.7,
+      "cue": "When have you",
+      "from": 58.78,
+      "to": 63.38,
       "props": {
-        "left_char": "duryodhana",
-        "right_char": "drona",
+        "left_char": "krishna",
+        "right_char": "arjuna",
         "halo_svg": "lotus",
-        "headline": "NINE VERSES FOLLOW.",
-        "chips": ["BHAGAVAD GITA · 1.3 — 1.11", "ONE SHAKEN KING"]
-      }
+        "headline": "WHEN HAVE YOU WORN RESPECT AS A MASK?",
+        "chips": [
+          "TELL ME IN THE COMMENTS",
+          "NEXT · VERSE 1.3"
+        ]
+      },
+      "music": "swell"
     }
-  ]
+  ],
+  "sfx_cues": [
+    {
+      "cue": "On the battlefield",
+      "kind": "wind",
+      "db": -14,
+      "offset": 0.2
+    },
+    {
+      "cue": "He walks to Dronacharya",
+      "kind": "heartbeat",
+      "db": -9
+    }
+  ],
+  "caption_keywords": {
+    "hot": [
+      "respect",
+      "mask",
+      "fear",
+      "nerve",
+      "shakes",
+      "cruel",
+      "testing",
+      "confession",
+      "frightened"
+    ],
+    "cool": [
+      "pandava",
+      "pandavas",
+      "pandu",
+      "duryodhana",
+      "dronacharya",
+      "sanjay",
+      "guru",
+      "teacher"
+    ]
+  },
+  "recitation": {
+    "end": 8.36,
+    "lines": [
+      [
+        0.3,
+        1.82
+      ],
+      [
+        2.12,
+        3.84
+      ],
+      [
+        4.39,
+        5.87
+      ],
+      [
+        6.17,
+        7.76
+      ]
+    ]
+  }
 }

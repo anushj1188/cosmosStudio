@@ -7,80 +7,125 @@
     {
       "type": "title",
       "from": 0.0,
-      "to": 3.5,
+      "to": 9.2,
       "props": {
         "book_chip": "BHAGAVAD GITA · 1.3",
         "deva": [
-          "दुर्योधन उवाच",
           "पश्यैतां पाण्डुपुत्राणाम्",
-          "आचार्य महतीं चमूम्",
-          "व्यूढां द्रुपदपुत्रेण तव शिष्येण धीमता ॥३॥"
+          "आचार्य महतीं चमूम् ।",
+          "व्यूढां द्रुपदपुत्रेण",
+          "तव शिष्येण धीमता ॥३॥"
         ],
-        "latin": "Bhagavad Gita 1.3 · Duryodhana said"
+        "latin": "Bhagavad Gita 1.3 · the verse, chanted"
       }
     },
     {
       "type": "hook",
-      "from": 3.5,
-      "to": 8.0,
+      "cue": "The prince reminds his",
+      "from": 9.2,
+      "to": 14.0,
       "props": {
-        "eyebrow": "A COMPLIMENT WRAPPED AROUND",
-        "headline": "A THREAT",
-        "chip": "FIRST WORDS OF THE WAR"
+        "eyebrow": "VERSE 1.3",
+        "headline": "A STUDENT TRAINED TO KILL",
+        "chip": "KINDNESS WEAPONISED"
       }
     },
     {
       "type": "two_armies",
-      "from": 8.0,
-      "to": 13.5,
+      "cue": "Duryodhana speaks for the first",
+      "from": 14.0,
+      "to": 19.0,
       "props": {
-        "left_army": "army_pandava",
+        "left_army": "army_kaurava",
         "right_army": "army_pandava",
-        "keyword": "ARRAYED FOR WAR",
+        "keyword": "PĀṆḌAVA ARRAY",
         "background": "bg_battlefield_dusk"
-      }
+      },
+      "music": "swell"
     },
     {
       "type": "dialogue",
-      "from": 13.5,
-      "to": 23.0,
+      "cue": "He points across the field",
+      "from": 19.0,
+      "to": 27.0,
       "props": {
-        "left":  { "char": "duryodhana", "pose": "idle", "label": "DURYODHANA",   "chip_tint": "maroon" },
-        "right": { "char": "drona",      "pose": "idle", "label": "DRONA · TEACHER", "chip_tint": "cool" },
-        "background": "bg_palace"
-      }
+        "left":  { "char": "duryodhana", "pose": "idle", "label": "KING DURYODHANA", "chip_tint": "maroon" },
+        "right": { "char": "drona",      "pose": "idle", "label": "GURU DRONACHARYA", "chip_tint": "cool" },
+        "background": "bg_battlefield"
+      },
+      "music": "low"
+    },
+    {
+      "type": "spotlight",
+      "cue": "Dhrishtadyumna their commander",
+      "from": 27.0,
+      "to": 37.0,
+      "props": {
+        "char": "drona",
+        "pose": "idle",
+        "background": "bg_battlefield",
+        "eyebrow": "BORN FROM FIRE",
+        "headline": "TRAINED BY HIS FUTURE KILLER",
+        "glow": "hot"
+      },
+      "music": "low",
+      "sfx": "bell_soft"
     },
     {
       "type": "emphasis",
-      "from": 23.0,
-      "to": 29.0,
+      "cue": "Now that kindness returns",
+      "from": 37.0,
+      "to": 42.0,
       "props": {
-        "big_text": "A SON TO KILL HIM",
-        "sub_text": "born from Drupad's fire",
+        "big_text": "KINDNESS",
+        "sub_text": "RETURNS AS A GENERAL",
         "halo_color": "hot"
-      }
+      },
+      "music": "swell"
     },
     {
-      "type": "dialogue",
-      "from": 29.0,
-      "to": 38.0,
+      "type": "reflection",
+      "cue": "Do not be gentle",
+      "from": 42.0,
+      "to": 50.0,
       "props": {
-        "left":  { "char": "duryodhana", "pose": "idle", "label": "WARNING",   "chip_tint": "hot" },
-        "right": { "char": "drona",      "pose": "idle", "label": "HIS OWN PUPIL", "chip_tint": "cool" },
-        "background": "bg_palace"
-      }
+        "glyph_svg": "inverted_tree",
+        "left":  { "char": "duryodhana", "pose": "idle" },
+        "right": { "char": "drona",      "pose": "idle" },
+        "dividing_line": false
+      },
+      "music": "low"
     },
     {
       "type": "outro",
-      "from": 38.0,
-      "to": 46.0,
+      "cue": "When has your kindness",
+      "from": 50.0,
+      "to": 57.0,
       "props": {
-        "left_char": "duryodhana",
-        "right_char": "drona",
+        "left_char": "krishna",
+        "right_char": "arjuna",
         "halo_svg": "lotus",
-        "headline": "THE BLADE IS ON THE FIELD.",
-        "chips": ["BHAGAVAD GITA · 1.3", "A STUDENT, A TEACHER, A BOON"]
-      }
+        "headline": "WHEN HAS YOUR KINDNESS COME BACK AS A WEAPON?",
+        "chips": ["TELL ME IN THE COMMENTS", "NEXT · VERSE 1.4"]
+      },
+      "music": "swell"
     }
-  ]
+  ],
+  "sfx_cues": [
+    {
+      "cue": "He points across the field",
+      "kind": "wind",
+      "db": -14,
+      "offset": 0.2
+    },
+    {
+      "cue": "Dhrishtadyumna their commander",
+      "kind": "heartbeat",
+      "db": -9
+    }
+  ],
+  "caption_keywords": {
+    "hot": ["kindness", "kill", "killer", "weapon", "fire", "general", "trusted", "gentle"],
+    "cool": ["dhrishtadyumna", "drona", "drupad", "pandava", "pupil", "disciple", "teacher", "student", "guru"]
+  }
 }
