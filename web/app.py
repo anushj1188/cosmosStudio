@@ -9,7 +9,6 @@ Run:
 """
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 from pathlib import Path
@@ -173,7 +172,8 @@ def api_file(channel: str, episode_id: str, name: str) -> FileResponse:
 def main() -> None:
     import uvicorn
     print(f"\n   cosmosStudio dashboard → http://localhost:{os.environ.get('PORT', '3000')}\n")
-    uvicorn.run("web.app:app", host="127.0.0.1", port=int(os.environ.get("PORT", "3000")), reload=False)
+    uvicorn.run("web.app:app", host="127.0.0.1", port=int(os.environ.get("PORT", "3000")),
+                reload=False)
 
 
 if __name__ == "__main__":

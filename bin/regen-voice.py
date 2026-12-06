@@ -17,8 +17,8 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 os.environ.setdefault("PYTHONHASHSEED", "0")
 
-from providers.f5_tts import F5TTS
-from providers.whisper_stt import WhisperSTT
+from providers.f5_tts import F5TTS  # noqa: E402
+from providers.whisper_stt import WhisperSTT  # noqa: E402
 
 
 def ensure_tls() -> None:
@@ -48,7 +48,9 @@ def respell(text: str, lexicon: dict) -> str:
         if m and m.group(2).lower() in low:
             rep = low[m.group(2).lower()]
             if len(rep.split()) != 1:
-                raise ValueError(f"pronunciation for {m.group(2)!r} must be one token (use hyphens): {rep!r}")
+                raise ValueError(
+                    f"pronunciation for {m.group(2)!r} must be one token (use hyphens): {rep!r}"
+                )
             w = f"{m.group(1)}{rep}{m.group(3) or ''}{m.group(4)}"
         out.append(w)
     return " ".join(out)
@@ -96,7 +98,7 @@ if len(original.split()) != len(spoken.split()):
 print(f"    [tts] F5-TTS device={device} speed={speed}")
 tts = F5TTS(sample=sample, ref_text=ref_text, device=device, speed=speed)
 voice_path, _ = tts.synthesize(spoken, JOB / "voice.wav")
-print(f"    [tts] voice.wav written")
+print("    [tts] voice.wav written")
 
 print("    [stt] Whisper small.en int8")
 stt = WhisperSTT(model="small.en", compute_type="int8", min_match=0.70)
@@ -105,9 +107,13 @@ print(f"    [stt] {len(timings.words)} word timings, {timings.duration:.3f}s")
 
 original_words = original.split()
 if len(timings.words) == len(original_words):
-    timings.words = [w.model_copy(update={"word": sw}) for w, sw in zip(timings.words, original_words, strict=True)]
+    timings.words = [
+        w.model_copy(update={"word": sw})
+        for w, sw in zip(timings.words, original_words, strict=True)
+    ]
 else:
-    print(f"    [captions] WARN: {len(timings.words)} vs {len(original_words)} words — captions keep respellings")
+    n_t, n_o = len(timings.words), len(original_words)
+    print(f"    [captions] WARN: {n_t} vs {n_o} words — captions keep respellings")
 
 write_json(JOB / "timings.json", timings)
 print(f"    [done] {JOB}")

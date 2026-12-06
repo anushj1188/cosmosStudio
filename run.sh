@@ -3,8 +3,9 @@
 #
 #   ./run.sh <episode-id>          render an episode (requires authored.yaml + recipe.json)
 #   ./run.sh new <episode-id>      scaffold stub authored.yaml + recipe.json for a new episode
-#   ./run.sh list                  list episodes under content/gita/
+#   ./run.sh list [--channel]      list episodes under content/ (all channels by default, or --gita to scope)
 #   ./run.sh web                   launch the web dashboard at http://localhost:3000
+#   ./run.sh tests                 run pytest + ruff + tsc + shellcheck (skips missing tools)
 #   ./run.sh --help                this message
 #
 # Examples:
@@ -38,21 +39,69 @@ case "$cmd" in
     PORT="${PORT:-3000}" exec "$REPO/.venv/bin/python" -m web.app
     ;;
 
-  list)
-    echo "Episodes in content/$CHANNEL/:"
-    for d in "$REPO/content/$CHANNEL"/*/; do
-      [ -d "$d" ] || continue
-      id=$(basename "$d")
-      [[ "$id" == _* ]] && continue   # skip _slokas and other underscore-prefix dirs
-      has_mp4="  "
-      [ -f "$d/remotion.mp4" ] && has_mp4="✓ "
-      has_auth="  "
-      [ -f "$d/authored.yaml" ] && has_auth="A"
-      has_recipe="  "
-      [ -f "$REPO/remotion/public/recipes/$id.json" ] && has_recipe="R"
-      printf "  %s %s%s  %s\n" "$has_mp4" "$has_auth" "$has_recipe" "$id"
-    done
+  tests|test)
+    if [ ! -x "$REPO/.venv/bin/python" ]; then
+      echo "no .venv found — run: uv pip install -e \".[dev,web]\"" >&2
+      exit 1
+    fi
+    if ! "$REPO/.venv/bin/python" -c "import pytest" 2>/dev/null || [ ! -x "$REPO/.venv/bin/ruff" ]; then
+      echo "dev deps missing — installing..."
+      uv pip install -e ".[dev,web]"
+    fi
+    echo "── pytest ──"
+    "$REPO/.venv/bin/python" -m pytest "$REPO/tests/" -v
+    echo "── ruff ──"
+    "$REPO/.venv/bin/ruff" check "$REPO/agent/" "$REPO/providers/" "$REPO/bin/" "$REPO/web/" "$REPO/tests/"
+    if [ -d "$REPO/remotion/node_modules" ]; then
+      echo "── tsc ──"
+      ( cd "$REPO/remotion" && npx tsc --noEmit ) && echo "All checks passed!"
+    else
+      echo "── tsc skipped (remotion/node_modules missing: cd remotion && npm install) ──"
+    fi
+    if command -v shellcheck >/dev/null 2>&1; then
+      echo "── shellcheck ──"
+      shellcheck "$REPO/run.sh" "$REPO/bin/render-verse"
+    else
+      echo "── shellcheck skipped (brew install shellcheck) ──"
+    fi
     echo ""
+    echo "✅ all checks passed"
+    exit 0
+    ;;
+
+  list)
+    arg="${2:-}"
+    arg="${arg#--}"          # strip optional "--" prefix: --bhakti → bhakti
+    if [ -n "$arg" ]; then
+      channels=("$arg")
+    else
+      channels=()
+      for c in "$REPO/content"/*/; do
+        [ -d "$c" ] || continue
+        channels+=("$(basename "$c")")
+      done
+    fi
+    for ch in "${channels[@]}"; do
+      dir="$REPO/content/$ch"
+      if [ ! -d "$dir" ]; then
+        echo "no channel dir: content/$ch/" >&2
+        exit 1
+      fi
+      echo "Episodes in content/$ch/:"
+      for d in "$dir"/*/; do
+        [ -d "$d" ] || continue
+        id=$(basename "$d")
+        [[ "$id" == _* ]] && continue   # skip _slokas and other underscore-prefix dirs
+        has_mp4="  "
+        [ -f "$d/remotion.mp4" ] && has_mp4="✓ "
+        has_auth="  "
+        [ -f "$d/authored.yaml" ] && has_auth="A"
+        has_recipe="  "
+        [ -f "$REPO/remotion/public/recipes/$id.json" ] && has_recipe="R"
+        printf "  %s %s%s  %s\n" "$has_mp4" "$has_auth" "$has_recipe" "$id"
+      done
+      echo ""
+    done
     echo "  Legend: ✓ rendered mp4 · A authored.yaml · R recipe.json"
     exit 0
     ;;

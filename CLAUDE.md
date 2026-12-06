@@ -1,6 +1,63 @@
 # CLAUDE.md
 
-Claude Code guidance for this repo.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+All work goes through `./run.sh` (channel is hardcoded to `gita`):
+
+```
+./run.sh <episode-id>        # full render pipeline (requires authored.yaml + recipe.json)
+./run.sh new <episode-id>    # scaffold stub authored.yaml + recipe.json
+./run.sh list                # list episodes with status flags (✓ mp4, A authored, R recipe)
+./run.sh web                 # FastAPI dashboard on :3000 (auto-installs .[web] extras)
+```
+
+Preview scenes interactively (no TTS / ffmpeg):
+
+```
+cd remotion && npm start     # Remotion Studio — picks up existing voice.wav + timings.json
+```
+
+Render a single verse manually (bypasses TTS; assumes voice + timings already exist):
+
+```
+cd remotion && npx remotion render src/index.tsx <CompId> out/<verse>.mp4 --concurrency=4
+```
+
+## Testing and lint
+
+Install dev deps once (requires `.venv` already created for the main project):
+
+```
+uv pip install -e ".[dev,web]"
+```
+
+Run tests:
+
+```
+.venv/bin/python -m pytest tests/ -v
+```
+
+Lint Python:
+
+```
+.venv/bin/ruff check agent/ providers/ bin/ web/ tests/
+```
+
+Lint TypeScript (no extra install — uses the existing Remotion `node_modules`):
+
+```
+cd remotion && npx tsc --noEmit
+```
+
+Lint shell scripts (requires `brew install shellcheck`):
+
+```
+shellcheck run.sh bin/render-verse
+```
+
+The test suite covers: recipe JSON schema, authored.yaml schema, web API shapes, and `run.sh new` idempotency. It does not cover the render pipeline (F5-TTS, Whisper, Remotion, ffmpeg) — those require the full model stack.
 
 ## Big picture
 
@@ -82,6 +139,10 @@ There is no `forge` CLI anymore, no orchestrator, no `stages/` directory. If you
 - Backgrounds: 1080×1920.
 - Pronunciations: one token per entry (`Kurukshetra: "Kuruk-shetra"`). Multi-word respellings break timing alignment.
 - `content/`, `remotion/public/bg-*/voice.wav`, `remotion/out/`, `remotion/node_modules/`, `.venv/` — all gitignored.
+
+## Composition id convention
+
+`bin/render-verse` derives the Remotion composition id from the verse id: `bg-01-03` → `Bg0103` (strip `bg-`, drop dashes, prepend `Bg`). It then idempotently patches `remotion/src/Root.tsx` to add the import + `verses[]` entry on first render. **Do not hand-edit `Root.tsx` for new verses** — let the pipeline patch it, or the next run will no-op.
 
 ## When adding a new scene type
 
