@@ -29,7 +29,12 @@ import type {
   EmphasisProps,
   ReflectionProps,
   OutroProps,
+  SpotlightProps,
 } from "./recipe";
+
+// Recipe-wide data scenes may need (e.g. the recitation's pada timing), plus the scene's
+// absolute start so a scene can follow the voice-over.
+const RecipeCtx = React.createContext<{ recipe: Recipe | null; sceneFrom: number }>({ recipe: null, sceneFrom: 0 });
 
 const FPS = 30;
 
@@ -144,7 +149,7 @@ const Chip: React.FC<{ y: number; bg: string; fg: string; shown: number; label: 
     position: "absolute", top: y, left: "50%",
     transform: `translateX(-50%) scale(${shown})`,
     padding: "12px 24px", background: bg, color: fg,
-    fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 22, letterSpacing: 2,
+    fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 22, letterSpacing: 2, whiteSpace: "nowrap",
     borderRadius: 24, boxShadow: "0 6px 20px rgba(0,0,0,.35)",
   }}>{label}</div>
 );
@@ -170,7 +175,7 @@ const ChannelBug: React.FC<{ label: string }> = ({ label }) => (
 );
 
 // Scroll-plaque used in SceneTitle — gold rollers + cream parchment + multi-line verse.
-const VersePlaque: React.FC<{ shown: number; deva: string[]; latin: string }> = ({ shown, deva, latin }) => (
+const VersePlaque: React.FC<{ shown: number; deva: string[]; latin: string; active?: number }> = ({ shown, deva, latin, active = -1 }) => (
   <div style={{
     position: "absolute", top: 360, left: 50, width: 620, opacity: shown,
     transform: `scale(${0.85 + 0.15 * shown})`, transformOrigin: "center center",
@@ -194,10 +199,19 @@ const VersePlaque: React.FC<{ shown: number; deva: string[]; latin: string }> = 
       border: "2px solid #c3a65a", borderRadius: 4, textAlign: "center",
       fontFamily: "Noto Sans Devanagari, FreeSerif, serif", color: "#4a1018",
     }}>
-      <div style={{ fontSize: 56, fontWeight: 800, marginBottom: 14 }}>{deva[0]}</div>
-      {deva.slice(1).map((ln, i) => (
-        <div key={i} style={{ fontSize: 34, fontWeight: 600, lineHeight: 1.4 }}>{ln}</div>
-      ))}
+      {active < 0 && <div style={{ fontSize: 56, fontWeight: 800, marginBottom: 14 }}>{deva[0]}</div>}
+      {(active < 0 ? deva.slice(1) : deva).map((ln, i) => {
+        const on = active >= 0 && active < 99 && i === active;
+        const dim = active >= 0 && active < 99 && !on;
+        return (
+          <div key={i} style={{
+            fontSize: active < 0 ? 34 : 40, fontWeight: on ? 800 : 600, lineHeight: 1.45,
+            color: dim ? "rgba(74,16,24,.38)" : "#4a1018",
+            transform: `scale(${on ? 1.06 : 1})`, transition: "none",
+            textShadow: on ? "0 0 18px rgba(242,140,40,.55)" : "none",
+          }}>{ln}</div>
+        );
+      })}
       <div style={{ height: 1, background: "#c3a65a", margin: "18px 40px 10px", opacity: 0.55 }} />
       <div style={{ height: 1, background: "#c3a65a", margin: "0 60px", opacity: 0.4 }} />
       <div style={{ marginTop: 18, fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 22, color: "#7a4a1a" }}>{latin}</div>
@@ -211,10 +225,22 @@ const SceneTitle: React.FC<{ props: TitleProps }> = ({ props }) => {
   const { fps } = useVideoConfig();
   const chipIn   = spring({ frame, fps, config: { damping: 11, mass: 0.7 } });
   const plaqueIn = spring({ frame, fps, config: { damping: 15, mass: 0.6, stiffness: 180 } });
+  const { recipe, sceneFrom } = React.useContext(RecipeCtx);
+  const t = sceneFrom + frame / fps;
+  const lines = recipe?.recitation?.lines ?? [];
+  // light the pada being chanted; ALL = every line at full strength (before / after the chant)
+  const ALL = 99;
+  let active = -1;                                      // -1: original layout (no timing data)
+  if (lines.length === props.deva.length) {
+    // the latest pada that has started stays lit through the gap after it (no flicker)
+    let i = -1;
+    lines.forEach(([a], k) => { if (t >= a - 0.1) i = k; });
+    active = i < 0 || t > lines[lines.length - 1][1] + 0.6 ? ALL : i;
+  }
   return (
     <AbsoluteFill>
       <Chip y={200} bg={MAROON} fg={ACCENT} shown={chipIn} label={props.book_chip} />
-      <VersePlaque shown={plaqueIn} deva={props.deva} latin={props.latin} />
+      <VersePlaque shown={plaqueIn} deva={props.deva} latin={props.latin} active={active} />
       <OrbitingLamp cx={360} cy={700} r={420} speed={0.6} />
     </AbsoluteFill>
   );
@@ -340,9 +366,9 @@ const SceneVersePlaque: React.FC<{ props: VersePlaqueProps }> = ({ props }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const plaqueIn = spring({ frame, fps, config: { damping: 11 } });
-  const chipA = spring({ frame: frame - 90, fps, config: { damping: 10 } });
-  const chipB = spring({ frame: frame - 140, fps, config: { damping: 10 } });
-  const capIn = spring({ frame: frame - 200, fps, config: { damping: 10 } });
+  const chipA = spring({ frame: frame - 20, fps, config: { damping: 10 } });
+  const chipB = spring({ frame: frame - 45, fps, config: { damping: 10 } });
+  const capIn = spring({ frame: frame - 10, fps, config: { damping: 10 } });
   // If 2 highlighted words, emit two counter-chips; otherwise just the plaque.
   const chips = props.highlighted_words ?? [];
   return (
@@ -355,11 +381,11 @@ const SceneVersePlaque: React.FC<{ props: VersePlaqueProps }> = ({ props }) => {
         transform: `translateY(${120 * (1 - plaqueIn)}px) scale(${0.9 + 0.1 * plaqueIn})`,
         opacity: plaqueIn,
       }}>
-        <div style={{ fontWeight: 900, fontSize: 40, color: MAROON }}>{props.deva[0]}</div>
+        <div style={{ fontWeight: 900, fontSize: 52, color: MAROON }}>{props.deva[0]}</div>
         {props.deva.slice(1).map((ln, i) => (
-          <div key={i} style={{ fontSize: 20, lineHeight: 1.4, marginTop: 10 }}>{ln}</div>
+          <div key={i} style={{ fontSize: 34, lineHeight: 1.4, marginTop: 8, color: "#5a2a18" }}>{ln}</div>
         ))}
-        <div style={{ marginTop: 10, fontSize: 14, fontStyle: "italic", opacity: 0.6 }}>{props.latin}</div>
+        <div style={{ marginTop: 14, fontSize: 24, fontStyle: "italic", color: "#7a4a1a" }}>{props.latin}</div>
       </div>
       {chips.length >= 2 && (
         <div style={{ position: "absolute", top: 620, left: 40, right: 40,
@@ -382,12 +408,12 @@ const SceneVersePlaque: React.FC<{ props: VersePlaqueProps }> = ({ props }) => {
 const CounterChip: React.FC<{ inProg: number; tint: string; fg: string; title: string }> =
 ({ inProg, tint, fg, title }) => (
   <div style={{
-    width: 280, padding: "14px 10px", background: tint, color: fg,
+    width: 300, padding: "16px 10px", background: tint, color: fg,
     fontFamily: "Georgia, serif", textAlign: "center", borderRadius: 14,
     border: `3px solid ${fg}`, boxShadow: "0 6px 20px rgba(0,0,0,.35)",
     transform: `scale(${inProg})`,
   }}>
-    <div style={{ fontWeight: 900, fontSize: 24, letterSpacing: 1 }}>{title}</div>
+    <div style={{ fontWeight: 900, fontSize: 26, letterSpacing: 1, lineHeight: 1.3 }}>{title}</div>
   </div>
 );
 
@@ -397,7 +423,7 @@ const SceneEmphasis: React.FC<{ props: EmphasisProps }> = ({ props }) => {
   const { fps } = useVideoConfig();
   const inProg = spring({ frame, fps, config: { damping: 11 } });
   const pulse = 1 + 0.06 * Math.sin((frame / fps) * 4);
-  const otherFade = interpolate(frame, [20, 60], [1, 0.3], { extrapolateRight: "clamp" });
+  const otherFade = interpolate(frame, [20, 60], [1, 0.8], { extrapolateRight: "clamp" });
   const haloTint = props.halo_color === "cool" ? COOL : props.halo_color === "gold" ? ACCENT : HOT;
   return (
     <AbsoluteFill>
@@ -411,8 +437,8 @@ const SceneEmphasis: React.FC<{ props: EmphasisProps }> = ({ props }) => {
       }}>{props.big_text}</div>
       {props.sub_text && (
         <div style={{
-          position: "absolute", top: 680, left: "50%", transform: "translateX(-50%)",
-          padding: "16px 28px", color: `rgba(154,200,255,${otherFade})`,
+          position: "absolute", top: 680, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap",
+          padding: "16px 28px", color: `rgba(154,200,255,${otherFade})`, background: "rgba(10,4,22,.45)",
           fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 32, letterSpacing: 2,
           borderRadius: 16, border: `3px dashed rgba(154,200,255,${otherFade * 0.6})`,
         }}>· {props.sub_text} ·</div>
@@ -427,8 +453,8 @@ const SceneReflection: React.FC<{ props: ReflectionProps }> = ({ props }) => {
   const { fps } = useVideoConfig();
   const palaceIn = spring({ frame, fps, config: { damping: 11 } });
   const lineGrow = interpolate(frame, [40, 110], [0, 1], { extrapolateRight: "clamp" });
-  const dIn = spring({ frame: frame - 30, fps, config: { damping: 11 } });
-  const sIn = spring({ frame: frame - 30, fps, config: { damping: 11 } });
+  const dIn = spring({ frame: frame - 6, fps, config: { damping: 13 } });
+  const sIn = spring({ frame: frame - 10, fps, config: { damping: 13 } });
   const showLine = props.dividing_line !== false;
   return (
     <AbsoluteFill>
@@ -459,6 +485,46 @@ const SceneReflection: React.FC<{ props: ReflectionProps }> = ({ props }) => {
           boxShadow: `0 0 20px ${HOT}`, borderRadius: 3,
         }} />
       )}
+    </AbsoluteFill>
+  );
+};
+
+// ---------- SCENE 9: Spotlight — one character, big and centred, under a soft light ----------
+const SceneSpotlight: React.FC<{ props: SpotlightProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const cIn = spring({ frame, fps, config: { damping: 14 } });
+  const headIn = spring({ frame: frame - 12, fps, config: { damping: 12 } });
+  const push = interpolate(frame, [0, durationInFrames], [1, 1.06]);
+  const glow = props.glow === "cool" ? COOL : props.glow === "hot" ? HOT : ACCENT;
+  const flicker = 0.9 + 0.1 * Math.sin((frame / fps) * 7) * Math.sin((frame / fps) * 2.3);
+  return (
+    <AbsoluteFill>
+      {props.background && (
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${push})`, filter: "brightness(.45) saturate(.8)" }}>
+          <RiggedBG src={staticFile(`svg/${props.background}.svg`)} />
+        </div>
+      )}
+      <div style={{ position: "absolute", inset: 0, opacity: flicker,
+        background: "radial-gradient(ellipse 55% 45% at 50% 58%, rgba(255,214,140,.30) 0%, rgba(0,0,0,0) 70%), " +
+                    "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 40%, rgba(5,2,12,.75) 100%)" }} />
+      <div style={{ position: "absolute", left: 360 - 210, top: 260,
+                    transform: `translateY(${60 * (1 - cIn)}px) scale(${push})`, transformOrigin: "50% 100%",
+                    opacity: cIn, filter: "drop-shadow(0 16px 30px rgba(0,0,0,.6))" }}>
+        <RiggedChar src={staticFile(`svg/${props.char}.svg`)} width={420}
+                    pose={poseFor(props.pose, frame, fps, 0.4)} />
+      </div>
+      {props.eyebrow && (
+        <div style={{ position: "absolute", top: 120, left: 0, right: 0, textAlign: "center",
+                      fontFamily: "Georgia, serif", fontSize: 24, letterSpacing: 6, color: CREAM,
+                      opacity: 0.75 * headIn }}>{props.eyebrow}</div>
+      )}
+      <div style={{ position: "absolute", top: 160, left: 30, right: 30, textAlign: "center",
+                    fontFamily: "Georgia, serif", fontWeight: 900, fontSize: props.headline.length > 16 ? 50 : 62,
+                    lineHeight: 1.08, color: ACCENT, letterSpacing: 2, opacity: headIn,
+                    textShadow: `0 0 36px ${glow}aa`, transform: `scale(${0.85 + 0.15 * headIn})` }}>
+        {props.headline}
+      </div>
     </AbsoluteFill>
   );
 };
@@ -503,14 +569,14 @@ const SceneOutro: React.FC<{ props: OutroProps }> = ({ props }) => {
                     width={320} pose={idlePose(frame, fps, 1.4)} />
       </div>
       <div style={{
-        position: "absolute", top: 340, left: 0, right: 0, textAlign: "center",
-        fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 64,
+        position: "absolute", top: 300, left: 30, right: 30, textAlign: "center", lineHeight: 1.1,
+        fontFamily: "Georgia, serif", fontWeight: 900, fontSize: props.headline.length > 14 ? 50 : 64,
         color: ACCENT, letterSpacing: 4,
         textShadow: "0 0 36px rgba(255,213,74,.6)",
         transform: `scale(${headIn})`, opacity: headIn,
       }}>{props.headline}</div>
       {(props.chips || []).map((lbl, i) => (
-        <Chip key={i} y={1060 + i * 80}
+        <Chip key={i} y={890 + i * 70}
               bg={i === 0 ? CREAM : HOT}
               fg={i === 0 ? MAROON : "#fff"}
               shown={chipSprings[i]} label={lbl} />
@@ -530,8 +596,24 @@ const SceneDispatch: React.FC<{ scene: Scene }> = ({ scene }) => {
     case "verse_plaque": return <SceneVersePlaque  props={scene.props} />;
     case "emphasis":     return <SceneEmphasis     props={scene.props} />;
     case "reflection":   return <SceneReflection   props={scene.props} />;
+    case "spotlight":    return <SceneSpotlight    props={scene.props} />;
     case "outro":        return <SceneOutro        props={scene.props} />;
   }
+};
+
+// Soft crossfade in/out and a slow push-in on every scene.
+const SceneFrame: React.FC<{ children: React.ReactNode; first: boolean; last: boolean }> = ({ children, first, last }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const fadeIn = first ? 1 : interpolate(frame, [0, 8], [0, 1], { extrapolateRight: "clamp" });
+  const fadeOut = last ? 1 : interpolate(frame, [durationInFrames - 6, durationInFrames], [1, 0],
+                                         { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const push = interpolate(frame, [0, durationInFrames], [1, 1.025]);
+  return (
+    <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut), transform: `scale(${push})` }}>
+      {children}
+    </AbsoluteFill>
+  );
 };
 
 // ---------- top-level: recipe-driven ----------
@@ -552,12 +634,17 @@ export const GitaShort: React.FC<{
         <Sequence
           key={i}
           from={Math.round(sc.from * FPS)}
-          durationInFrames={Math.round((sc.to - sc.from) * FPS)}
+          durationInFrames={Math.round((sc.to - sc.from) * FPS) + (i < recipe.scenes.length - 1 ? 6 : 0)}
         >
-          <SceneDispatch scene={sc} />
+          <RecipeCtx.Provider value={{ recipe, sceneFrom: sc.from }}>
+            <SceneFrame first={i === 0} last={i === recipe.scenes.length - 1}>
+              <SceneDispatch scene={sc} />
+            </SceneFrame>
+          </RecipeCtx.Provider>
         </Sequence>
       ))}
-      <Captions words={timings.words} />
+      <Captions words={timings.words} recitationEnd={recipe.recitation?.end ?? 0}
+                keywords={recipe.caption_keywords} />
       <ChannelBug label={recipe.channel_bug} />
     </AbsoluteFill>
   );

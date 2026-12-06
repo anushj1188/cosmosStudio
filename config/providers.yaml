@@ -28,7 +28,17 @@ video:
 
 tts:
   free:
-    adapter: f5_tts                                      # zero-shot clone from a reference clip (CC-BY-NC weights)
+    adapter: parler                                      # parler | kokoro (both Apache-2.0, publishable) | f5_tts (CC-BY-NC, non-commercial)
+    # parler: Indic Parler-TTS, gated on Hugging Face (accept terms + `hf auth login`), 3.6 GB
+    python: ~/.venvs/parler/bin/python                   # separate venv with torch + parler-tts (setup.md)
+    parler_model: ai4bharat/indic-parler-tts
+    seed: 0
+    # kokoro: Kokoro-82M v1.0 via kokoro-onnx; files from
+    #   https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+    model: data/models/kokoro-v1.0.onnx                  # 310 MB
+    voices: data/models/voices-v1.0.bin                  # 27 MB
+    lang: en-gb
+    # f5_tts:
     sample: content/tts_auditions/ref_shubh_12s.wav      # 10-15 s clean mono reference
     device: mps                                          # Apple Silicon; "cpu" if Metal unavailable
     cost_per_unit: 0

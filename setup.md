@@ -21,7 +21,32 @@ uv venv
 uv pip install -e .
 ```
 
-Installs deps from `pyproject.toml`: F5-TTS, faster-whisper, pydantic, pyyaml, numpy, truststore.
+Installs deps from `pyproject.toml`: kokoro-onnx, faster-whisper, pydantic, pyyaml, numpy, truststore.
+
+Indic Parler-TTS (default TTS: ai4bharat, Apache-2.0 weights, Indian English + Sanskrit voices).
+It needs torch, so it lives in its own venv, called from `providers/parler_worker.py`:
+
+```bash
+uv venv --python 3.12 ~/.venvs/parler
+VIRTUAL_ENV=~/.venvs/parler uv pip install "git+https://github.com/huggingface/parler-tts.git" soundfile truststore "protobuf>=5.26"
+```
+
+The model is gated: sign in at huggingface.co, click "Agree and access repository" on
+https://huggingface.co/ai4bharat/indic-parler-tts, create a Read token, then run
+`~/.venvs/parler/bin/hf auth login` in a normal terminal. The 3.6 GB model downloads on the first render.
+Voices are descriptions in `config/channels/gita.yaml` → `voice.parler` (narrator Raghav, recitation Aman).
+
+Kokoro model files (alternative TTS, Apache-2.0 weights, fine for a monetised channel):
+
+```bash
+mkdir -p data/models && cd data/models
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+cd ../..
+```
+
+Optional voice clone (non-commercial CC-BY-NC weights, pulls torch): `uv pip install -e ".[f5]"` and set
+`tts.free.adapter: f5_tts` in `config/providers.yaml`. Step 4 below only applies to F5.
 
 Model weights (~2 GB F5-TTS + ~500 MB Whisper) auto-download on first use into `~/.cache/huggingface/`.
 

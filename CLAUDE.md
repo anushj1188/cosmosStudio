@@ -65,8 +65,9 @@ cosmosStudio renders one Bhagavad Gita verse at a time as a vertical animated sh
 
 ```
 authored.yaml + recipe.json
-  → bin/regen-voice.py    (F5-TTS + Whisper)
-  → npx remotion render   (React scenes, recipe-driven)
+  → bin/regen-voice.py    (Kokoro cast + Sanskrit recitation, or F5-TTS; Whisper timings)
+  → bin/mix-audio.py      (scene "cue"s -> recipe times; music bed, SFX, reverb, -14 LUFS -> mix.wav)
+  → npx remotion render   (React scenes, recipe-driven; plays mix.wav copied to public/<verse>/voice.wav)
   → ffmpeg faststart remux
   → content/gita/<verse>/remotion.mp4
 ```
@@ -123,8 +124,9 @@ Per-verse (data, no code):
 
 ## Python surface
 
-Very thin. Only `bin/regen-voice.py` runs. It imports:
-- `providers.f5_tts.F5TTS` (voice clone)
+Very thin. `bin/regen-voice.py` and `bin/mix-audio.py` run. They import:
+- `providers.kokoro_tts.KokoroTTS` (default; Apache-2.0 weights, publishable) or `providers.f5_tts.F5TTS` (CC-BY-NC clone, non-commercial)
+- `providers.audio_fx` (procedural bell/conch/whoosh/boom, tanpura bed, ducking + loudnorm mix)
 - `providers.whisper_stt.WhisperSTT` (STT)
 - `agent.models.Timings, WordTiming` (Pydantic)
 - `agent.util.ffmpeg, ffprobe, media_duration` (subprocess wrappers)

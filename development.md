@@ -166,6 +166,14 @@ Only the `scenes[]` array affects the look. Each scene is one of 8 types (typed 
 | `emphasis` | `big_text`, `sub_text`, `halo_color` → one big pulse, other greys out |
 | `reflection` | `glyph_svg`, `left`, `right`, `dividing_line` → symbolic glyph + two characters |
 | `outro` | `left_char`, `right_char`, `halo_svg`, `headline`, `chips[]` → two characters rise |
+| `spotlight` | `char`, `pose`, `background?`, `eyebrow?`, `headline`, `glow?` → one character large and centred under a soft light, slow push-in |
+
+Every scene may also carry `"cue": "<first words spoken in it>"` (bin/mix-audio.py sets `from`/`to` from the voice's word timings),
+`"music": "drop" | "low" | "swell"`, and `"sfx": "<kind>" | null`. Recipe top level: `"sfx_cues": [{"cue", "kind", "db"}]` places an
+effect on a spoken phrase, and `"caption_keywords": {"hot": [...], "cool": [...]}` sets the highlighted caption words. `recitation`
+(the chant's pada spans, for the title plaque highlight) is written by mix-audio.
+
+To change visuals only, without regenerating the voice: `./run.sh --keep-voice <verse>`.
 
 `from`/`to` are seconds. Keep them within the voice duration — `timings.json → .duration` after `render-verse` runs.
 

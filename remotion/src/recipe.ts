@@ -52,6 +52,15 @@ export type ReflectionProps = {
   dividing_line?: boolean;
 };
 
+export type SpotlightProps = {
+  char: string;                // one character, large and centred — "dhritarashtra"
+  pose: PoseKey;
+  background?: string;         // dimmed behind a soft spotlight — "bg_palace"
+  eyebrow?: string;            // small line above — "HIS QUESTION"
+  headline: string;            // "WHAT DID THEY DO?"
+  glow?: "gold" | "hot" | "cool";
+};
+
 export type OutroProps = {
   left_char: string;           // "krishna"
   right_char: string;          // "arjuna"
@@ -74,6 +83,7 @@ export type Scene =
   | { type: "verse_plaque";from: number; to: number; props: VersePlaqueProps }
   | { type: "emphasis";    from: number; to: number; props: EmphasisProps }
   | { type: "reflection";  from: number; to: number; props: ReflectionProps }
+  | { type: "spotlight";   from: number; to: number; props: SpotlightProps }
   | { type: "outro";       from: number; to: number; props: OutroProps };
 
 export type Recipe = {
@@ -82,4 +92,8 @@ export type Recipe = {
   audio: string;               // "voice.wav" (in public/)
   timings: string;             // "timings.json" (in public/)
   scenes: Scene[];
+  // Filled by bin/mix-audio.py from the voice: where the chanted verse is and each pada's span,
+  // so the title plaque can light the pada being chanted and captions can style Sanskrit.
+  recitation?: { end: number; lines: [number, number][] };
+  caption_keywords?: { hot?: string[]; cool?: string[] };
 };

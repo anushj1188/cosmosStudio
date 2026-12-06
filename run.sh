@@ -2,6 +2,7 @@
 # run.sh — single entry point for cosmosStudio.
 #
 #   ./run.sh <episode-id>          render an episode (requires authored.yaml + recipe.json)
+#   ./run.sh --keep-voice <id>     re-render with the existing voice-over (visuals / mix changes only)
 #   ./run.sh new <episode-id>      scaffold stub authored.yaml + recipe.json for a new episode
 #   ./run.sh list [--channel]      list episodes under content/ (all channels by default, or --gita to scope)
 #   ./run.sh web                   launch the web dashboard at http://localhost:3000
@@ -180,6 +181,6 @@ EOF
 
   *)
     # anything else → treat as an episode id and render
-    exec "$REPO/bin/render-verse" "$cmd"
+    exec "$REPO/bin/render-verse" "$@"
     ;;
 esac
