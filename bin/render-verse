@@ -46,23 +46,23 @@ if [ ! -f "$RECIPE" ]; then
 fi
 
 if [ "$KEEP_VOICE" = 1 ]; then
-  echo "[1/6] voice kept (--keep-voice): $(shasum -a 256 "$JOB/voice.wav" | cut -c1-16)…"
+  echo "[1/7] voice kept (--keep-voice): $(shasum -a 256 "$JOB/voice.wav" | cut -c1-16)…"
   [ -f "$JOB/voice.wav" ] && [ -f "$JOB/timings.json" ] || { echo "❌ no voice.wav/timings.json to keep" >&2; exit 1; }
 else
-  echo "[1/6] voice regen (TTS + Whisper) …"
+  echo "[1/7] voice regen (TTS + Whisper) …"
   FORGE_RAQM_REEXEC=1 PYTHONHASHSEED=0 \
     "$REPO/.venv/bin/python" "$REPO/bin/regen-voice.py" "$VERSE_ID"
 fi
 
-echo "[1b/6] scene cues + music + sfx + loudness …"
+echo "[1b/7] scene cues + music + sfx + loudness …"
 "$REPO/.venv/bin/python" "$REPO/bin/mix-audio.py" "$VERSE_ID"
 
-echo "[2/6] copy mix + timings → remotion public …"
+echo "[2/7] copy mix + timings → remotion public …"
 mkdir -p "$PUBLIC"
 cp "$JOB/mix.wav"      "$PUBLIC/voice.wav"   # the composition plays the finished mix
 cp "$JOB/timings.json" "$PUBLIC/timings.json"
 
-echo "[3/6] patch Root.tsx (idempotent) …"
+echo "[3/7] patch Root.tsx (idempotent) …"
 ROOT="$RP/src/Root.tsx"
 if ! grep -q "recipes/$VERSE_ID\.json" "$ROOT"; then
   python3 - <<PY
@@ -102,15 +102,29 @@ grep -o 'public/bg-[0-9-]*/timings.json' "$ROOT" | sort -u | while read -r rel; 
   fi
 done
 
-echo "[4/6] render Remotion → $RP/out/$VERSE_ID.mp4 (1080x1920) …"
+echo "[4/7] render Remotion → $RP/out/$VERSE_ID.mp4 (1080x1920) …"
 ( cd "$RP" && npx remotion render src/index.tsx "$COMP_ID" "out/$VERSE_ID.mp4" --concurrency=4 --scale=1.5 )
 
-echo "[5/6] faststart remux → $JOB/remotion.mp4 …"
+echo "[5/7] faststart remux → $JOB/remotion.mp4 …"
 ffmpeg -y -hide_banner -loglevel error \
   -i "$RP/out/$VERSE_ID.mp4" -c copy -movflags +faststart "$JOB/remotion.mp4"
 
-echo "[6/6] done"
+echo "[6/7] stitch subscribe outro → $JOB/final.mp4 …"
+OUTRO="$REPO/content/gita/_outro/subscribe_cta.mp4"
+if [ ! -f "$OUTRO" ]; then
+  echo "    (missing $OUTRO — skipping stitch, final = remotion.mp4)"
+  cp "$JOB/remotion.mp4" "$JOB/final.mp4"
+else
+  # concat filter re-encodes; safe against minor timebase/codec drift between the two inputs.
+  ffmpeg -y -hide_banner -loglevel error \
+    -i "$JOB/remotion.mp4" -i "$OUTRO" \
+    -filter_complex "[0:v:0][0:a:0][1:v:0][1:a:0]concat=n=2:v=1:a=1[v][a]" \
+    -map "[v]" -map "[a]" -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 192k \
+    -movflags +faststart "$JOB/final.mp4"
+fi
+
+echo "[7/7] done"
 ffprobe -v error -show_entries format=duration:stream=width,height,codec_name \
-  -of default=noprint_wrappers=1 "$JOB/remotion.mp4"
+  -of default=noprint_wrappers=1 "$JOB/final.mp4"
 echo ""
-echo "✅ $JOB/remotion.mp4"
+echo "✅ $JOB/final.mp4"

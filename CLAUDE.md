@@ -1,16 +1,32 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for agents working in this repo.
+
+## Where to write what
+
+The top-level docs stay **generic** (cosmosStudio is channel-agnostic). Channel-specific knowledge (asset lists, voice descriptions, chant/recitation conventions, narration tone guides) goes under `docs/<channel>/`.
+
+| File | What goes in it |
+|---|---|
+| `README.md` | Pitch, quick start, generic pipeline, scene type list, add-a-channel |
+| `development.md` | Generic authoring flow, scene shape, troubleshooting |
+| `setup.md` | One-time machine setup (Python/Node/TTS venvs/voice reference) |
+| `CLAUDE.md` *(this file)* | Agent-facing: layout, conventions, composition-id rules, when to edit what |
+| `docs/<channel>/README.md` | Everything channel-specific — e.g. `docs/gita/README.md` holds Sanskrit padas shape, 19 characters, Parler Raghav/Aman descriptions |
+
+**Rule for future edits:** if a change describes something *only* the current channel does (Devanagari, a specific character name, a per-channel pronunciation), it goes in `docs/<channel>/`, not here or in the three top-level files. If you catch a Gita-specific example sneaking into README/development/setup, move it.
 
 ## Commands
 
-All work goes through `./run.sh` (channel is hardcoded to `gita`):
+All work goes through `./run.sh`. `new` and `render` are hardcoded to the `gita` channel (TODO: pass channel as an arg once a second channel ships); `list` works across every channel.
 
 ```
 ./run.sh <episode-id>        # full render pipeline (requires authored.yaml + recipe.json)
 ./run.sh new <episode-id>    # scaffold stub authored.yaml + recipe.json
-./run.sh list                # list episodes with status flags (✓ mp4, A authored, R recipe)
+./run.sh --keep-voice <id>   # re-mix + re-render without regenerating the voice
+./run.sh list [--<channel>]  # list episodes
 ./run.sh web                 # FastAPI dashboard on :3000 (auto-installs .[web] extras)
+./run.sh tests               # pytest + ruff + tsc + shellcheck (skips missing tools)
 ```
 
 Preview scenes interactively (no TTS / ffmpeg):
@@ -19,132 +35,128 @@ Preview scenes interactively (no TTS / ffmpeg):
 cd remotion && npm start     # Remotion Studio — picks up existing voice.wav + timings.json
 ```
 
-Render a single verse manually (bypasses TTS; assumes voice + timings already exist):
+Render a single episode manually (bypasses TTS; assumes voice + timings already exist):
 
 ```
-cd remotion && npx remotion render src/index.tsx <CompId> out/<verse>.mp4 --concurrency=4
+cd remotion && npx remotion render src/index.tsx <CompId> out/<episode>.mp4 --concurrency=4
 ```
 
 ## Testing and lint
 
-Install dev deps once (requires `.venv` already created for the main project):
-
 ```
-uv pip install -e ".[dev,web]"
+./run.sh tests               # pytest + ruff + tsc + shellcheck
 ```
 
-Run tests:
+Auto-installs `[dev,web]` extras on first run. Skips tsc if `remotion/node_modules` is missing, and shellcheck if the binary isn't installed (`brew install shellcheck`).
+
+Debug a single piece:
 
 ```
-.venv/bin/python -m pytest tests/ -v
-```
-
-Lint Python:
-
-```
-.venv/bin/ruff check agent/ providers/ bin/ web/ tests/
-```
-
-Lint TypeScript (no extra install — uses the existing Remotion `node_modules`):
-
-```
+.venv/bin/python -m pytest tests/test_schemas.py::test_recipe_valid -v
+.venv/bin/ruff check agent/
 cd remotion && npx tsc --noEmit
 ```
 
-Lint shell scripts (requires `brew install shellcheck`):
-
-```
-shellcheck run.sh bin/render-verse
-```
-
-The test suite covers: recipe JSON schema, authored.yaml schema, web API shapes, and `run.sh new` idempotency. It does not cover the render pipeline (F5-TTS, Whisper, Remotion, ffmpeg) — those require the full model stack.
+Tests cover: recipe JSON schema, authored.yaml schema, web API shapes, and `run.sh new` idempotency. They do **not** cover the render pipeline (Parler/Kokoro/F5/Whisper/Remotion/ffmpeg) — those require the model stack.
 
 ## Big picture
 
-cosmosStudio renders one Bhagavad Gita verse at a time as a vertical animated short. The pipeline is tiny:
+cosmosStudio renders one episode at a time as a vertical animated short. The pipeline is tiny and channel-agnostic:
 
 ```
 authored.yaml + recipe.json
-  → bin/regen-voice.py    (Kokoro cast + Sanskrit recitation, or F5-TTS; Whisper timings)
-  → bin/mix-audio.py      (scene "cue"s -> recipe times; music bed, SFX, reverb, -14 LUFS -> mix.wav)
-  → npx remotion render   (React scenes, recipe-driven; plays mix.wav copied to public/<verse>/voice.wav)
-  → ffmpeg faststart remux
-  → content/gita/<verse>/remotion.mp4
+  → bin/regen-voice.py    (Parler narrator + optional recited opener; Whisper timings)
+  → bin/mix-audio.py      (scene "cue"s → recipe times; music bed, SFX, reverb, -14 LUFS → mix.wav)
+  → npx remotion render   (React scenes, recipe-driven)
+  → ffmpeg faststart remux → content/<channel>/<episode>/remotion.mp4
+  → ffmpeg concat          (appends content/<channel>/_outro/subscribe_cta.mp4 → final.mp4)
 ```
 
-No LLM in the hot loop. No `.tsx` edits per verse.
-
-User-facing docs:
-- `README.md` — what the project does.
-- `setup.md` — one-time machine setup.
-- `development.md` — how to generate a new verse.
+No LLM in the hot loop. No `.tsx` edits per episode.
 
 ## Layout
 
 ```
-run.sh              single CLI entry point — render / new / list / web / help
-bin/                render-verse (bash) + regen-voice.py (F5-TTS/Whisper worker)
+run.sh              single CLI entry point
+bin/                render-verse (bash) + regen-voice.py + mix-audio.py + audition-parler.py
 remotion/           React renderer (Remotion 4)
-  src/              GitaShort.tsx (generic, recipe-driven)
+  src/              GitaShort.tsx (generic composition; name is historical)
+                    SubscribeCTA.tsx (recurring end-card; standalone composition)
                     recipe.ts (TypeScript types for every scene's props)
                     RiggedSvg.tsx (strips intrinsic SVG size, applies joint rotations)
                     Captions.tsx (word-pop captions from timings.json)
-                    Root.tsx (one <Composition/> per verse; patched by render-verse)
+                    Root.tsx (one <Composition/> per episode + SubscribeCTA; patched by render-verse)
   public/
-    svg/            character + background + prop library (mirrored from style/)
-    recipes/        per-verse scene plan (hand-authored or LLM-authored)
-    <verse>/        per-verse voice.wav + timings.json
-    brand_logo.svg  channel bug
+    svg/            character + background + prop library (mirrored from style/<channel>/svg/)
+    sfx/            shared SFX (bell.wav etc.)
+    recipes/        per-episode scene plan — INPUT, checked in
+    <episode>/      per-episode voice.wav + timings.json — OUTPUT cache, gitignored
+    brand_logo.svg  channel bug (rendered by the ChannelBug component top-right)
 web/                FastAPI dashboard (optional ".[web]" extra)
-  app.py            routes: channels, episodes, svgs, new, render, runs, files
-  static/index.html dark-teal UI, status chips, render buttons, new-episode modal
 config/
-  channels/gita.yaml  voice ref + pronunciations lexicon + palette
-  providers.yaml      F5-TTS + Whisper adapter config
-agent/, providers/    minimal Python used by bin/regen-voice.py (see below)
-content/gita/<verse>/ output: authored.yaml, voice.wav, timings.json, remotion.mp4
-style/gita/
+  channels/<ch>.yaml  voice ref + pronunciations lexicon + palette per channel
+  providers.yaml      Parler/Kokoro/F5 + Whisper adapter selection
+agent/, providers/    minimal Python used by bin/*.py
+content/<channel>/
+  _outro/             shared subscribe CTA: subscribe_cta.mp4 (concat'd after every render)
+  _slokas/            optional pre-rendered recitation audio: <episode>-sloka-*.wav
+  <episode>/          authored.yaml (INPUT) + generated voice.wav, mix.wav, timings.json, remotion.mp4, final.mp4
+style/<channel>/
   svg/              master Figma asset library
-  reference.md      art direction
+  reference.md      art direction per channel
   brand/logo.svg
+docs/<channel>/     channel-specific docs (see "Where to write what" above)
 ```
 
-## What's generic vs per-verse
+## What's generic vs per-episode
 
 Generic (channel-level, written once):
 - Every `.tsx` and `.ts` under `remotion/src/`
-- `providers/*.py`, `agent/*.py`
-- `config/channels/gita.yaml`
-- `style/gita/svg/*`
+- `providers/*.py`, `agent/*.py`, `bin/*.py`
+- `config/channels/<ch>.yaml` (per channel, but same shape)
+- `style/<channel>/svg/*`
 
-Per-verse (data, no code):
-- `content/gita/<verse>/authored.yaml` — script + facts + metadata
-- `remotion/public/recipes/<verse>.json` — scene plan with props
-- `content/gita/<verse>/voice.wav` + `timings.json` — generated by `bin/regen-voice.py`
+Per-episode (data, no code):
+- `content/<channel>/<episode>/authored.yaml` — words. May include `recitation:` for a chanted opener (shape documented in each channel's doc).
+- `remotion/public/recipes/<episode>.json` — visuals. Scene plan with `from`/`to` or `cue` per scene.
+- `content/<channel>/<episode>/voice.wav` + `timings.json` + `mix.wav` + `remotion.mp4` + `final.mp4` — generated.
+
+Shared per channel (generated once, reused):
+- `content/<channel>/_outro/subscribe_cta.mp4` — recurring end-card from the `SubscribeCTA` composition.
+- `content/<channel>/_slokas/<episode>-sloka-*.wav` — optional pre-rendered recitation clips; drop one here and `regen-voice.py` splices it instead of regenerating.
 
 ## Python surface
 
-Very thin. `bin/regen-voice.py` and `bin/mix-audio.py` run. They import:
-- `providers.kokoro_tts.KokoroTTS` (default; Apache-2.0 weights, publishable) or `providers.f5_tts.F5TTS` (CC-BY-NC clone, non-commercial)
+Thin. `bin/regen-voice.py` and `bin/mix-audio.py` do the work. They import:
+- `providers.indic_parler.ParlerTTS` (default narrator + reciter; Apache-2.0, publishable, runs in `~/.venvs/parler`)
+- `providers.kokoro_tts.KokoroTTS` (alternative narrator, Apache-2.0)
+- `providers.f5_tts.F5TTS` (optional CC-BY-NC zero-shot clone, behind the `.[f5]` extra)
 - `providers.audio_fx` (procedural bell/conch/whoosh/boom, tanpura bed, ducking + loudnorm mix)
-- `providers.whisper_stt.WhisperSTT` (STT)
+- `providers.whisper_stt.WhisperSTT`
 - `agent.models.Timings, WordTiming` (Pydantic)
-- `agent.util.ffmpeg, ffprobe, media_duration` (subprocess wrappers)
+- `agent.util.ffmpeg, ffprobe, media_duration`
 
 Everything else (`respell`, `ensure_tls`, `write_json`) is inlined in `bin/regen-voice.py`.
 
-There is no `forge` CLI anymore, no orchestrator, no `stages/` directory. If you see references to those in older commits or chat history, they're the previous puppeteer pipeline — replaced.
+### Recitation opener
+
+When `authored.yaml` has a `recitation:` block, `regen-voice.py` prepends a chanted opener with a 0.45 s gap:
+1. If `content/<channel>/_slokas/<episode>-sloka-*.wav` exists, splice that pre-rendered clip.
+2. Else call `ParlerTTS.recite(padas, …)` with the authored padas. Pada shape is channel-specific — see the channel's doc.
+
+Word timings for the narration are offset by the recitation duration so captions still land on the right word.
 
 ## Conventions
 
-- Characters (`.svg`): 600×1066, named joint groups (`head`, `torso`, `upper_arm_R`, etc.), pivots in `pivots.json`.
+- Characters (`.svg`): 600×1066, named joint groups (`head`, `torso`, `upper_arm_R`, etc.), pivots in `style/<channel>/svg/pivots.json`.
 - Backgrounds: 1080×1920.
-- Pronunciations: one token per entry (`Kurukshetra: "Kuruk-shetra"`). Multi-word respellings break timing alignment.
-- `content/`, `remotion/public/bg-*/voice.wav`, `remotion/out/`, `remotion/node_modules/`, `.venv/` — all gitignored.
+- Pronunciations lexicon: one token per entry (`Kurukshetra: "Kuruk-shetra"`). Multi-word respellings break timing alignment.
+- `content/`, `remotion/public/<episode>/`, `remotion/out/`, `remotion/node_modules/`, `.venv/` — all gitignored.
+- Recipe `cue` strings must match actual words in the narration (lowercase-alphanumeric normalisation). If a cue isn't found, `mix-audio.py` exits with `cue not found` — fix by picking different words from your script.
 
 ## Composition id convention
 
-`bin/render-verse` derives the Remotion composition id from the verse id: `bg-01-03` → `Bg0103` (strip `bg-`, drop dashes, prepend `Bg`). It then idempotently patches `remotion/src/Root.tsx` to add the import + `verses[]` entry on first render. **Do not hand-edit `Root.tsx` for new verses** — let the pipeline patch it, or the next run will no-op.
+`bin/render-verse` derives the Remotion composition id from the episode id: `bg-01-03` → `Bg0103` (strip the leading identifier, drop dashes, prepend `Bg`). It idempotently patches `remotion/src/Root.tsx` to add the import + `verses[]` entry on first render. **Do not hand-edit `Root.tsx` for new episodes** — let the pipeline patch it.
 
 ## When adding a new scene type
 
@@ -153,11 +165,21 @@ There is no `forge` CLI anymore, no orchestrator, no `stages/` directory. If you
 3. Add the dispatch case in `SceneDispatch`.
 4. Document it in `development.md` under the scene type table.
 
+## When adding a new channel
+
+Everything channel-specific goes under four paths:
+- `config/channels/<channel>.yaml` (voice, pronunciations, palette)
+- `style/<channel>/` (SVGs + art direction)
+- `content/<channel>/` (authored episodes)
+- `docs/<channel>/` (human-readable channel doc — character inventory, voice names, recitation shape, anything else only this channel does)
+
+No renderer code changes. Rename `GitaShort.tsx` → `Episode.tsx` on the day a second channel ships.
+
 ## Web dashboard (`./run.sh web`)
 
 Optional FastAPI UI under `web/`. `./run.sh web` boots it on `http://localhost:3000` (auto-installs `fastapi + uvicorn` via `uv` on first launch).
 
 - `web/app.py` — routes read channel/episode state from disk and spawn `./run.sh <id>` as a subprocess, writing logs to `data/runs/<id>.log`. `/api/runs` polls `kill -0 pid` to flip status running→done.
-- `web/static/index.html` — single-file vanilla HTML + CSS + JS. Dark-teal + gold palette. Status flags per card: `A` authored.yaml, `R` recipe.json, `voice`, `mp4`. **New episode** opens a styled `<dialog>` (manuscript divider, monospace id input with live validation, scaffold-path preview) that posts to `/api/new`.
+- `web/static/index.html` — single-file vanilla HTML/CSS/JS. Status flags per card: `A` authored.yaml, `R` recipe.json, `voice`, `mp4`. **New episode** opens a styled `<dialog>` that posts to `/api/new`.
 
 The dashboard is a thin UX wrapper — all real work is the same `./run.sh` path.

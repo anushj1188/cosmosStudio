@@ -1,5 +1,6 @@
 import { Composition, staticFile } from "remotion";
 import { GitaShort } from "./GitaShort";
+import { SubscribeCTA } from "./SubscribeCTA";
 import type { Recipe } from "./recipe";
 
 // One import block per verse. New verse = drop files, add a block here.
@@ -44,5 +45,13 @@ export const Root = () => (
         }}
       />
     ))}
+    <Composition
+      id="SubscribeCTA"
+      component={SubscribeCTA}
+      durationInFrames={180}
+      fps={FPS}
+      width={720}
+      height={1280}
+    />
   </>
 );

@@ -147,12 +147,31 @@ script:
     - >-
       <sentence 3 — the implication>
   payoff: "<one-sentence conclusion>"
-  loop_line: "<~8-word callback>"
+  loop_line: "<~8-word callback>. <CTA question for the viewer>?"
   keywords: [kw1, kw2, kw3]
+
+recitation:
+  padas:
+    - deva: "<Devanagari line 1>"
+      words:
+        - {iast: "<word 1>"}
+        - {iast: "<word 2>"}
+    - deva: "<Devanagari line 2>"
+      words:
+        - {iast: "<word 1>"}
+        - {iast: "<word 2>"}
+    - deva: "<Devanagari line 3>"
+      words:
+        - {iast: "<word 1>"}
+    - deva: "<Devanagari line 4>"
+      words:
+        - {iast: "<word 1>"}
+        - {iast: "<word 2>"}
 
 metadata:
   title: "<YouTube title under 60 chars>"
   tags: [tag1, tag2]
+  pinned_comment: "<CTA question for the viewer>"
 EOF
     cat > "$RECIPE" <<EOF
 {
