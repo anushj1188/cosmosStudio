@@ -90,12 +90,15 @@ def main() -> None:
     # chanted verse: its end and each pada's span, for the title plaque + Sanskrit captions
     auth = yaml.safe_load((job / "authored.yaml").read_text()) or {}
     padas = (auth.get("recitation") or {}).get("padas") or []
-    if parts.get("recitation") and padas:
-        lines, k, w = [], 0, timings["words"]
-        for pd in padas:
-            n = len(pd["words"])
-            lines.append([round(w[k]["start"], 2), round(w[k + n - 1]["end"], 2)])
-            k += n
+    if parts.get("recitation"):
+        if padas and isinstance(padas[0], dict):
+            lines, k, w = [], 0, timings["words"]
+            for pd in padas:
+                n = len(pd["words"])
+                lines.append([round(w[k]["start"], 2), round(w[k + n - 1]["end"], 2)])
+                k += n
+        else:
+            lines = []  # pre-rendered sloka: no per-pada word splits
         rec_info = {"end": round(parts["recitation"][1], 2), "lines": lines}
         if recipe.get("recitation") != rec_info:
             recipe["recitation"], changed = rec_info, True

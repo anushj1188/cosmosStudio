@@ -39,7 +39,7 @@ tts:
     voices: data/models/voices-v1.0.bin                  # 27 MB
     lang: en-gb
     # f5_tts:
-    sample: content/tts_auditions/ref_shubh_12s.wav      # 10-15 s clean mono reference
+    sample: content/tts_auditions/ref_indian_1_12s.wav   # 10-15 s clean mono reference
     device: mps                                          # Apple Silicon; "cpu" if Metal unavailable
     cost_per_unit: 0
   paid: null                                             # ElevenLabs / Azure Neural HD — PENDING owner approval

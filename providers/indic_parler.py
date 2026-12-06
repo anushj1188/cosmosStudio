@@ -279,12 +279,13 @@ class ParlerTTS:
                 c = insert_pauses_at(c, times[i][j], [len(x[0].split()) for x in passages[i]],
                                      [x[2] for x in passages[i]])
             chosen.append(c)
+        # Pitch-matching removed: it shifted the CTA passage enough to sound like a
+        # different voice. EQ-matching kept — same voice description, same seed; natural
+        # pitch variance is tolerable, cross-passage volume still normalised below.
         ref_f0, ref_lt = voice_print(chosen[0])
         for i in range(1, len(chosen)):
-            f0, lt = voice_print(chosen[i])
-            semis = 12 * np.log2(ref_f0 / max(f0, 1)) if f0 and ref_f0 else 0.0
-            chosen[i] = match_eq(pitch_shift(chosen[i], semis), ref_lt)
-            log(f"    [parler] passage {i + 1}: pitch {semis:+.2f} semitones, EQ matched to passage 1")
+            chosen[i] = match_eq(chosen[i], ref_lt)
+            log(f"    [parler] passage {i + 1}: natural pitch, EQ matched to passage 1")
         target = np.median([rms_voiced(c) for c in chosen])
         out = []
         for ps, c in zip(passages, chosen):

@@ -295,8 +295,11 @@ else:
     )
 
 voice_parts = {"recitation": None, "english_offset": 0.0}
+pre_sloka = REPO / "content" / "gita" / "_slokas" / f"{verse_id}-sloka-f5_tts.wav"
 if rec:  # recited verse first, over the title card that shows it in Devanagari
-    if adapter == "parler":
+    if pre_sloka.exists():
+        ra, rwords, rvoice = read_pcm(pre_sloka), [], f"pre-rendered: {pre_sloka.name}"
+    elif adapter == "parler":
         # "narrator" = the narrator's own description, so the chant is the same voice
         rdesc = describe(narrator[0]) if pcfg["recitation"] == "narrator" else pcfg["recitation"]
         rvoice = "parler: " + rdesc[:40] + "..."
