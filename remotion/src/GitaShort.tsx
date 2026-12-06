@@ -1,0 +1,564 @@
+// Generic, recipe-driven Gita short.
+// All per-verse content lives in public/recipes/<verse-id>.json; this component
+// is channel code, not verse code. Adding a new verse never requires editing
+// this file — just drop a new recipe JSON + voice.wav + timings.json.
+import React from "react";
+import {
+  AbsoluteFill,
+  Audio,
+  Img,
+  Sequence,
+  interpolate,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { Captions } from "./Captions";
+import { RiggedChar, RiggedBG, Pose } from "./RiggedSvg";
+import type {
+  Chip as ChipTint,
+  Recipe,
+  Scene,
+  PoseKey,
+  TitleProps,
+  HookProps,
+  ArmiesProps,
+  DialogueProps,
+  VersePlaqueProps,
+  EmphasisProps,
+  ReflectionProps,
+  OutroProps,
+} from "./recipe";
+
+const FPS = 30;
+
+// ---------- palette ----------
+const BG = "#0e3b44";
+const ACCENT = "#ffd54a";
+const HOT = "#ff6a3d";
+const COOL = "#6aa0ff";
+const CREAM = "#f5ecd4";
+const MAROON = "#7a1f2b";
+const INDIGO = "#1e3a8a";
+
+function tintColor(t: ChipTint["tint"]): { bg: string; fg: string } {
+  switch (t) {
+    case "gold":   return { bg: ACCENT, fg: MAROON };
+    case "cream":  return { bg: CREAM,  fg: MAROON };
+    case "hot":    return { bg: HOT,    fg: "#fff" };
+    case "cool":   return { bg: INDIGO, fg: COOL };
+    case "maroon": return { bg: MAROON, fg: ACCENT };
+  }
+}
+
+// ---------- pose helpers ----------
+function idlePose(frame: number, fps: number, phase = 0): Pose {
+  const t = frame / fps;
+  return {
+    torso: Math.sin(t * 1.4 + phase) * 2.5,
+    head:  Math.sin(t * 0.9 + phase + 0.5) * 4,
+    brows: Math.sin(t * 2.1 + phase) * 1.2,
+  };
+}
+function sanjayaReportPose(frame: number, fps: number): Pose {
+  const t = frame / fps;
+  const ease = Math.min(1, Math.max(0, frame / 25));
+  const bob = Math.sin(t * 2.6) * 6;
+  return {
+    ...idlePose(frame, fps, 1.2),
+    upper_arm_R: -70 * ease,
+    forearm_R: (-40 + bob) * ease,
+    hand_R: (-15 + bob) * ease,
+    head: Math.sin(t * 1.6) * 5 + 2.5,
+  };
+}
+function dhritGrievePose(frame: number, fps: number): Pose {
+  return {
+    ...idlePose(frame, fps),
+    head:  Math.sin((frame / fps) * 0.9) * 4 + 7,
+    torso: Math.sin((frame / fps) * 1.0) * 3 + 2.5,
+  };
+}
+function dhritListeningPose(frame: number, fps: number): Pose {
+  const t = frame / fps;
+  return {
+    ...idlePose(frame, fps),
+    head: Math.sin(t * 1.3) * 8,
+    upper_arm_L: 5 + Math.sin(t * 1.3) * 2.5,
+    forearm_L: Math.sin(t * 1.3) * 1.5,
+    staff: Math.sin(t * 1.3) * 2.5,
+  };
+}
+function poseFor(key: PoseKey, frame: number, fps: number, phase = 0): Pose {
+  switch (key) {
+    case "idle":              return idlePose(frame, fps, phase);
+    case "sanjaya_reporting": return sanjayaReportPose(frame, fps);
+    case "dhrit_grieving":    return dhritGrievePose(frame, fps);
+    case "dhrit_listening":   return dhritListeningPose(frame, fps);
+  }
+}
+
+// ---------- shared chrome ----------
+
+const DotPattern: React.FC = () => (
+  <svg width="720" height="1280" style={{ position: "absolute", inset: 0, opacity: 0.18 }}>
+    <defs>
+      <pattern id="dots" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.6" fill="#ffffff" />
+      </pattern>
+    </defs>
+    <rect width="720" height="1280" fill="url(#dots)" />
+  </svg>
+);
+
+const Sunburst: React.FC = () => {
+  const frame = useCurrentFrame();
+  const rot = (frame / FPS) * 6;
+  return (
+    <svg width="720" height="1280" style={{ position: "absolute", inset: 0, opacity: 0.1, mixBlendMode: "screen" }}>
+      <g transform={`translate(360 640) rotate(${rot})`}>
+        {Array.from({ length: 16 }).map((_, i) => (
+          <polygon key={i} points="0,0 40,-900 -40,-900" fill={i % 2 ? "#ffffff" : ACCENT}
+                   transform={`rotate(${(360 / 16) * i})`} />
+        ))}
+      </g>
+    </svg>
+  );
+};
+
+const OrbitingLamp: React.FC<{ cx: number; cy: number; r: number; speed: number }> = ({ cx, cy, r, speed }) => {
+  const frame = useCurrentFrame();
+  const a = (frame / FPS) * speed - Math.PI / 2;
+  const x = cx + r * Math.cos(a);
+  const y = cy + r * Math.sin(a);
+  return (
+    <Img src={staticFile("svg/oil_lamp.svg")}
+         style={{ position: "absolute", left: x - 50, top: y - 50, width: 100, height: 100,
+                  filter: "drop-shadow(0 0 20px rgba(255,180,60,.9))" }} />
+  );
+};
+
+const Chip: React.FC<{ y: number; bg: string; fg: string; shown: number; label: string }> = ({ y, bg, fg, shown, label }) => (
+  <div style={{
+    position: "absolute", top: y, left: "50%",
+    transform: `translateX(-50%) scale(${shown})`,
+    padding: "12px 24px", background: bg, color: fg,
+    fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 22, letterSpacing: 2,
+    borderRadius: 24, boxShadow: "0 6px 20px rgba(0,0,0,.35)",
+  }}>{label}</div>
+);
+
+const TagChip: React.FC<{ x: number; y: number; tint: string; fg: string; shown: number; label: string; icon?: string }> =
+({ x, y, tint, fg, shown, label, icon }) => (
+  <div style={{
+    position: "absolute", left: x, top: y,
+    padding: "8px 14px", background: tint, color: fg,
+    fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 18, letterSpacing: 1.5,
+    borderRadius: 8, transform: `scale(${shown})`,
+    boxShadow: "0 4px 14px rgba(0,0,0,.4)", border: `2px solid ${fg}66`,
+  }}>{icon ? `${icon} ` : ""}{label}</div>
+);
+
+const ChannelBug: React.FC<{ label: string }> = ({ label }) => (
+  <div style={{
+    position: "absolute", top: 28, right: 28, width: 56, height: 56, borderRadius: "50%",
+    background: "radial-gradient(circle at 35% 30%, #ffe27a 0%, #b8801a 100%)",
+    color: "#1a1332", fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 30,
+    lineHeight: "56px", textAlign: "center", boxShadow: "0 4px 14px rgba(0,0,0,.6)",
+  }}>{label}</div>
+);
+
+// Scroll-plaque used in SceneTitle — gold rollers + cream parchment + multi-line verse.
+const VersePlaque: React.FC<{ shown: number; deva: string[]; latin: string }> = ({ shown, deva, latin }) => (
+  <div style={{
+    position: "absolute", top: 360, left: 50, width: 620, opacity: shown,
+    transform: `scale(${0.85 + 0.15 * shown})`, transformOrigin: "center center",
+    filter: "drop-shadow(0 20px 40px rgba(0,0,0,.45))",
+  }}>
+    <div style={{ position: "absolute", top: -10, left: -24, bottom: -10, width: 48,
+      background: "linear-gradient(90deg, #a07a1f 0%, #d4a72c 35%, #f5d665 50%, #d4a72c 65%, #7a5a14 100%)",
+      borderRadius: 24, boxShadow: "0 6px 14px rgba(0,0,0,.4)" }} />
+    <div style={{ position: "absolute", top: -10, right: -24, bottom: -10, width: 48,
+      background: "linear-gradient(90deg, #7a5a14 0%, #d4a72c 35%, #f5d665 50%, #d4a72c 65%, #a07a1f 100%)",
+      borderRadius: 24, boxShadow: "0 6px 14px rgba(0,0,0,.4)" }} />
+    {[-24, 596].map((lx) => (
+      <React.Fragment key={lx}>
+        <div style={{ position: "absolute", top: -22, left: lx, width: 48, height: 24, background: "#d4a72c", border: "3px solid #7a5a14", borderRadius: "50%" }} />
+        <div style={{ position: "absolute", bottom: -22, left: lx, width: 48, height: 24, background: "#d4a72c", border: "3px solid #7a5a14", borderRadius: "50%" }} />
+      </React.Fragment>
+    ))}
+    <div style={{
+      padding: "36px 56px 28px",
+      background: "linear-gradient(180deg, #f8e9c4 0%, #ead7a4 100%)",
+      border: "2px solid #c3a65a", borderRadius: 4, textAlign: "center",
+      fontFamily: "Noto Sans Devanagari, FreeSerif, serif", color: "#4a1018",
+    }}>
+      <div style={{ fontSize: 56, fontWeight: 800, marginBottom: 14 }}>{deva[0]}</div>
+      {deva.slice(1).map((ln, i) => (
+        <div key={i} style={{ fontSize: 34, fontWeight: 600, lineHeight: 1.4 }}>{ln}</div>
+      ))}
+      <div style={{ height: 1, background: "#c3a65a", margin: "18px 40px 10px", opacity: 0.55 }} />
+      <div style={{ height: 1, background: "#c3a65a", margin: "0 60px", opacity: 0.4 }} />
+      <div style={{ marginTop: 18, fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 22, color: "#7a4a1a" }}>{latin}</div>
+    </div>
+  </div>
+);
+
+// ---------- SCENE 1: Title — verse plaque on sunburst ----------
+const SceneTitle: React.FC<{ props: TitleProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const chipIn   = spring({ frame, fps, config: { damping: 11, mass: 0.7 } });
+  const plaqueIn = spring({ frame, fps, config: { damping: 15, mass: 0.6, stiffness: 180 } });
+  return (
+    <AbsoluteFill>
+      <Chip y={200} bg={MAROON} fg={ACCENT} shown={chipIn} label={props.book_chip} />
+      <VersePlaque shown={plaqueIn} deva={props.deva} latin={props.latin} />
+      <OrbitingLamp cx={360} cy={700} r={420} speed={0.6} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------- SCENE 2: Hook — big headline + eyebrow + chip ----------
+const SceneHook: React.FC<{ props: HookProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const wordIn = spring({ frame, fps, config: { damping: 11 } });
+  const chipIn = spring({ frame: frame - 48, fps, config: { damping: 11 } });
+  const pulse = 1 + Math.sin((frame / fps) * 6) * 0.04;
+  return (
+    <AbsoluteFill>
+      <div style={{
+        position: "absolute", inset: 0,
+        background: "radial-gradient(ellipse at 50% 50%, #2a1550 0%, #0b0518 70%)",
+      }} />
+      <div style={{ position: "absolute", inset: 0, opacity: 0.18 }}>
+        <RiggedBG src={staticFile("svg/god_rays.svg")} />
+      </div>
+      <div style={{
+        position: "absolute", top: 460, left: 0, right: 0, textAlign: "center",
+        fontFamily: "Georgia, serif", fontSize: 28, letterSpacing: 6, color: CREAM,
+        opacity: 0.6 * wordIn,
+      }}>{props.eyebrow}</div>
+      <div style={{
+        position: "absolute", top: 540, left: 20, right: 20, textAlign: "center",
+        fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 100,
+        color: ACCENT, letterSpacing: 4, lineHeight: 1.05,
+        textShadow: "0 0 50px rgba(255,213,74,.75)",
+        transform: `scale(${(0.5 + 0.5 * wordIn) * pulse})`, opacity: wordIn,
+      }}>{props.headline}</div>
+      <Chip y={900} bg={HOT} fg="#fff" shown={chipIn} label={props.chip} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------- SCENE 3: Two armies — silhouettes + dashed divider + keyword chip ----------
+const SceneTwoArmies: React.FC<{ props: ArmiesProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const leftIn  = spring({ frame, fps, config: { damping: 11 } });
+  const rightIn = spring({ frame: frame - 10, fps, config: { damping: 11 } });
+  const chipIn  = spring({ frame: frame - 35, fps, config: { damping: 11 } });
+  const lineGrow = interpolate(frame, [20, 70], [0, 1], { extrapolateRight: "clamp" });
+  const chipPulse = 1 + Math.sin((frame / fps) * 3) * 0.04;
+  return (
+    <AbsoluteFill>
+      <RiggedBG src={staticFile(`svg/${props.background}.svg`)} />
+      <div style={{ position: "absolute", inset: 0, opacity: 0.25,
+                    transform: `translateX(${Math.sin(frame / fps) * 10}px)` }}>
+        <RiggedBG src={staticFile("svg/dust_haze.svg")} />
+      </div>
+      <div style={{ position: "absolute", top: 560, left: 0, width: 360, height: 420, overflow: "hidden" }}>
+        <Img src={staticFile(`svg/${props.left_army}.svg`)}
+             style={{ position: "absolute", top: 0, left: -20, width: 440, height: "auto",
+                      opacity: leftIn, transform: `translateX(${-200 * (1 - leftIn)}px)`,
+                      filter: "drop-shadow(0 10px 20px rgba(0,0,0,.4))" }} />
+      </div>
+      <div style={{ position: "absolute", top: 560, right: 0, width: 360, height: 420, overflow: "hidden" }}>
+        <Img src={staticFile(`svg/${props.right_army}.svg`)}
+             style={{ position: "absolute", top: 0, right: -20, width: 440, height: "auto",
+                      opacity: rightIn, transform: `translateX(${200 * (1 - rightIn)}px)`,
+                      filter: "drop-shadow(0 10px 20px rgba(0,0,0,.4))" }} />
+      </div>
+      <div style={{
+        position: "absolute", top: 520, left: "50%", width: 0, height: 480 * lineGrow,
+        borderLeft: `3px dashed ${CREAM}`, opacity: 0.55, transform: "translateX(-50%)",
+      }} />
+      <div style={{
+        position: "absolute", top: 900, left: "50%",
+        transform: `translateX(-50%) scale(${chipIn * chipPulse})`,
+        padding: "14px 36px", background: ACCENT, color: MAROON,
+        fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 32, letterSpacing: 3,
+        borderRadius: 40, boxShadow: "0 0 50px rgba(255,213,74,.85), 0 10px 24px rgba(0,0,0,.4)",
+      }}>{props.keyword}</div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- SCENE 4: Dialogue — two rigged characters + background + tag chips ----------
+const SceneDialogue: React.FC<{ props: DialogueProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const dIn = spring({ frame, fps, config: { damping: 12 } });
+  const sIn = spring({ frame: frame - 15, fps, config: { damping: 12 } });
+  const tag1 = spring({ frame: frame - 55, fps, config: { damping: 12 } });
+  const tag2 = spring({ frame: frame - 70, fps, config: { damping: 12 } });
+  const dBob = Math.sin((frame / fps) * 1.5) * 4;
+  const sBob = Math.sin((frame / fps) * 1.7 + 0.5) * 4;
+  const leftTint  = tintColor(props.left.chip_tint  || "maroon");
+  const rightTint = tintColor(props.right.chip_tint || "cool");
+  return (
+    <AbsoluteFill>
+      <RiggedBG src={staticFile(`svg/${props.background}.svg`)} />
+      <div style={{ position: "absolute", left: 40, top: 420 + dBob,
+                    transform: `translateY(${200 * (1 - dIn)}px)`,
+                    filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.5))" }}>
+        <RiggedChar src={staticFile(`svg/${props.left.char}.svg`)}
+                    width={300}
+                    pose={poseFor(props.left.pose, frame, fps, 0.4)} />
+      </div>
+      <div style={{ position: "absolute", right: 40, top: 420 + sBob,
+                    transform: `translateY(${200 * (1 - sIn)}px)`,
+                    filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.5))" }}>
+        <RiggedChar src={staticFile(`svg/${props.right.char}.svg`)}
+                    width={300}
+                    pose={poseFor(props.right.pose, Math.max(0, frame - 55), fps, 1.1)} />
+      </div>
+      <Img src={staticFile("svg/oil_lamp.svg")}
+           style={{ position: "absolute", bottom: 180, left: 40, width: 90, height: 90,
+                    filter: "drop-shadow(0 0 18px rgba(255,180,60,.9))",
+                    opacity: spring({ frame: frame - 30, fps, config: { damping: 12 } }) }} />
+      {props.left.label  && <TagChip x={60}  y={220} tint={leftTint.bg}  fg={leftTint.fg}  shown={tag1} label={props.left.label}  />}
+      {props.right.label && <TagChip x={430} y={220} tint={rightTint.bg} fg={rightTint.fg} shown={tag2} label={props.right.label} icon={props.right.icon} />}
+    </AbsoluteFill>
+  );
+};
+
+// ---------- SCENE 5: Verse plaque with counter chips ----------
+const SceneVersePlaque: React.FC<{ props: VersePlaqueProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const plaqueIn = spring({ frame, fps, config: { damping: 11 } });
+  const chipA = spring({ frame: frame - 90, fps, config: { damping: 10 } });
+  const chipB = spring({ frame: frame - 140, fps, config: { damping: 10 } });
+  const capIn = spring({ frame: frame - 200, fps, config: { damping: 10 } });
+  // If 2 highlighted words, emit two counter-chips; otherwise just the plaque.
+  const chips = props.highlighted_words ?? [];
+  return (
+    <AbsoluteFill>
+      <div style={{
+        position: "absolute", top: 220, left: 36, right: 36,
+        background: CREAM, borderRadius: 18, padding: "26px 22px", textAlign: "center",
+        color: "#3a1a10", fontFamily: "Georgia, serif", border: `4px solid ${ACCENT}`,
+        boxShadow: "0 16px 40px rgba(0,0,0,.4)",
+        transform: `translateY(${120 * (1 - plaqueIn)}px) scale(${0.9 + 0.1 * plaqueIn})`,
+        opacity: plaqueIn,
+      }}>
+        <div style={{ fontWeight: 900, fontSize: 40, color: MAROON }}>{props.deva[0]}</div>
+        {props.deva.slice(1).map((ln, i) => (
+          <div key={i} style={{ fontSize: 20, lineHeight: 1.4, marginTop: 10 }}>{ln}</div>
+        ))}
+        <div style={{ marginTop: 10, fontSize: 14, fontStyle: "italic", opacity: 0.6 }}>{props.latin}</div>
+      </div>
+      {chips.length >= 2 && (
+        <div style={{ position: "absolute", top: 620, left: 40, right: 40,
+                      display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <CounterChip inProg={chipA} tint={MAROON}  fg={ACCENT} title={chips[0]} />
+          <CounterChip inProg={chipB} tint={INDIGO}  fg={COOL}   title={chips[1]} />
+        </div>
+      )}
+      {props.caption && (
+        <div style={{ position: "absolute", top: 880, left: 0, right: 0, textAlign: "center",
+                      color: CREAM, fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 34,
+                      opacity: capIn, transform: `translateY(${20 * (1 - capIn)}px)` }}>
+          "{props.caption}"
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+const CounterChip: React.FC<{ inProg: number; tint: string; fg: string; title: string }> =
+({ inProg, tint, fg, title }) => (
+  <div style={{
+    width: 280, padding: "14px 10px", background: tint, color: fg,
+    fontFamily: "Georgia, serif", textAlign: "center", borderRadius: 14,
+    border: `3px solid ${fg}`, boxShadow: "0 6px 20px rgba(0,0,0,.35)",
+    transform: `scale(${inProg})`,
+  }}>
+    <div style={{ fontWeight: 900, fontSize: 24, letterSpacing: 1 }}>{title}</div>
+  </div>
+);
+
+// ---------- SCENE 6: Emphasis — one big pulsing chip, other greys out ----------
+const SceneEmphasis: React.FC<{ props: EmphasisProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const inProg = spring({ frame, fps, config: { damping: 11 } });
+  const pulse = 1 + 0.06 * Math.sin((frame / fps) * 4);
+  const otherFade = interpolate(frame, [20, 60], [1, 0.3], { extrapolateRight: "clamp" });
+  const haloTint = props.halo_color === "cool" ? COOL : props.halo_color === "gold" ? ACCENT : HOT;
+  return (
+    <AbsoluteFill>
+      <div style={{
+        position: "absolute", top: 430, left: "50%",
+        transform: `translateX(-50%) scale(${inProg * pulse})`,
+        padding: "30px 46px", background: MAROON, color: ACCENT,
+        fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 66, letterSpacing: 3,
+        borderRadius: 24, border: `6px solid ${ACCENT}`,
+        boxShadow: `0 0 ${30 + 30 * (pulse - 1) * 10}px ${haloTint}cc`,
+      }}>{props.big_text}</div>
+      {props.sub_text && (
+        <div style={{
+          position: "absolute", top: 680, left: "50%", transform: "translateX(-50%)",
+          padding: "16px 28px", color: `rgba(154,200,255,${otherFade})`,
+          fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 32, letterSpacing: 2,
+          borderRadius: 16, border: `3px dashed rgba(154,200,255,${otherFade * 0.6})`,
+        }}>· {props.sub_text} ·</div>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+// ---------- SCENE 7: Reflection — glyph above two characters + dividing line ----------
+const SceneReflection: React.FC<{ props: ReflectionProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const palaceIn = spring({ frame, fps, config: { damping: 11 } });
+  const lineGrow = interpolate(frame, [40, 110], [0, 1], { extrapolateRight: "clamp" });
+  const dIn = spring({ frame: frame - 30, fps, config: { damping: 11 } });
+  const sIn = spring({ frame: frame - 30, fps, config: { damping: 11 } });
+  const showLine = props.dividing_line !== false;
+  return (
+    <AbsoluteFill>
+      <div style={{
+        position: "absolute", top: 130, left: 180, width: 360,
+        opacity: palaceIn * 0.65,
+        transform: `scale(${0.9 + 0.1 * palaceIn})`,
+        filter: "drop-shadow(0 0 20px rgba(255,213,74,.4))",
+      }}>
+        <RiggedChar src={staticFile(`svg/${props.glyph_svg}.svg`)} width={360} />
+      </div>
+      <div style={{ position: "absolute", left: 20, top: 500,
+                    transform: `translateX(${-200 * (1 - dIn)}px)` }}>
+        <RiggedChar src={staticFile(`svg/${props.left.char}.svg`)}
+                    width={280}
+                    pose={poseFor(props.left.pose, frame, fps)} />
+      </div>
+      <div style={{ position: "absolute", right: 20, top: 500,
+                    transform: `translateX(${200 * (1 - sIn)}px)` }}>
+        <RiggedChar src={staticFile(`svg/${props.right.char}.svg`)}
+                    width={280}
+                    pose={poseFor(props.right.pose, frame, fps, 0.7)} />
+      </div>
+      {showLine && (
+        <div style={{
+          position: "absolute", top: 500, left: "50%", width: 6, height: 540 * lineGrow,
+          background: HOT, transform: "translateX(-50%)",
+          boxShadow: `0 0 20px ${HOT}`, borderRadius: 3,
+        }} />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+// ---------- SCENE 8: Outro — two characters rise, halo, headline, chips ----------
+const SceneOutro: React.FC<{ props: OutroProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const haloIn = spring({ frame, fps, config: { damping: 11 } });
+  const lIn = spring({ frame: frame - 6, fps, config: { damping: 13 } });
+  const rIn = spring({ frame: frame - 16, fps, config: { damping: 13 } });
+  const headIn = spring({ frame: frame - 25, fps, config: { damping: 11 } });
+  const chipSprings = (props.chips || []).map((_, i) =>
+    spring({ frame: frame - 45 - i * 25, fps, config: { damping: 12 } })
+  );
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", inset: 0, opacity: 0.4 * haloIn }}>
+        <RiggedBG src={staticFile("svg/god_rays.svg")} />
+      </div>
+      <div style={{
+        position: "absolute", top: 120, left: 260, width: 200, opacity: 0.85,
+        transform: `scale(${haloIn})`,
+        filter: "drop-shadow(0 0 30px rgba(255,213,74,.55))",
+      }}>
+        <RiggedChar src={staticFile(`svg/${props.halo_svg || "lotus"}.svg`)} width={200} />
+      </div>
+      <div style={{
+        position: "absolute", left: 30, top: 420, width: 320,
+        transform: `translateY(${80 * (1 - lIn)}px)`, opacity: lIn,
+        filter: "drop-shadow(0 20px 40px rgba(0,0,0,.4))",
+      }}>
+        <RiggedChar src={staticFile(`svg/${props.left_char}.svg`)}
+                    width={320} pose={idlePose(frame, fps, 0.3)} />
+      </div>
+      <div style={{
+        position: "absolute", right: 30, top: 420, width: 320,
+        transform: `translateY(${80 * (1 - rIn)}px)`, opacity: rIn,
+        filter: "drop-shadow(0 20px 40px rgba(0,0,0,.4))",
+      }}>
+        <RiggedChar src={staticFile(`svg/${props.right_char}.svg`)}
+                    width={320} pose={idlePose(frame, fps, 1.4)} />
+      </div>
+      <div style={{
+        position: "absolute", top: 340, left: 0, right: 0, textAlign: "center",
+        fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 64,
+        color: ACCENT, letterSpacing: 4,
+        textShadow: "0 0 36px rgba(255,213,74,.6)",
+        transform: `scale(${headIn})`, opacity: headIn,
+      }}>{props.headline}</div>
+      {(props.chips || []).map((lbl, i) => (
+        <Chip key={i} y={1060 + i * 80}
+              bg={i === 0 ? CREAM : HOT}
+              fg={i === 0 ? MAROON : "#fff"}
+              shown={chipSprings[i]} label={lbl} />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+// ---------- scene dispatch ----------
+
+const SceneDispatch: React.FC<{ scene: Scene }> = ({ scene }) => {
+  switch (scene.type) {
+    case "title":        return <SceneTitle        props={scene.props} />;
+    case "hook":         return <SceneHook         props={scene.props} />;
+    case "two_armies":   return <SceneTwoArmies    props={scene.props} />;
+    case "dialogue":     return <SceneDialogue     props={scene.props} />;
+    case "verse_plaque": return <SceneVersePlaque  props={scene.props} />;
+    case "emphasis":     return <SceneEmphasis     props={scene.props} />;
+    case "reflection":   return <SceneReflection   props={scene.props} />;
+    case "outro":        return <SceneOutro        props={scene.props} />;
+  }
+};
+
+// ---------- top-level: recipe-driven ----------
+
+type Timings = { duration: number; words: { word: string; start: number; end: number }[] };
+
+export const GitaShort: React.FC<{
+  recipe: Recipe;
+  timings: Timings;
+  audioSrc: string;
+}> = ({ recipe, timings, audioSrc }) => {
+  return (
+    <AbsoluteFill style={{ background: BG }}>
+      <DotPattern />
+      <Sunburst />
+      <Audio src={audioSrc} />
+      {recipe.scenes.map((sc, i) => (
+        <Sequence
+          key={i}
+          from={Math.round(sc.from * FPS)}
+          durationInFrames={Math.round((sc.to - sc.from) * FPS)}
+        >
+          <SceneDispatch scene={sc} />
+        </Sequence>
+      ))}
+      <Captions words={timings.words} />
+      <ChannelBug label={recipe.channel_bug} />
+    </AbsoluteFill>
+  );
+};

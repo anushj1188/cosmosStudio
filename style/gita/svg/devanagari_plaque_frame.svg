@@ -1,0 +1,27 @@
+<svg width="1000" height="500" viewBox="0 0 1000 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1000" height="500" fill="none"/>
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="background"><path id="Vector" d="M1000 0H0V500H1000V0Z" fill="none"/></g>
+<g id="frame" data-pivot="500 250">
+<path id="Vector_2" fill="#7A1F2B" stroke-width="4" stroke-linejoin="round" stroke="#4A1018" d="M40 90Q40 50 80 50H920Q960 50 960 90V410Q960 450 920 450H80Q40 450 40 410Z"/>
+<path id="Vector_3" fill="#F5E6C8" stroke-width="2.5" stroke-linejoin="round" stroke="#B8A27C" d="M70 110Q70 80 100 80H900Q930 80 930 110V390Q930 420 900 420H100Q70 420 70 390Z"/>
+<path id="Vector_4" stroke-width="3" stroke-linejoin="round" stroke="#D4A72C" d="M92 130Q92 102 120 102H880Q908 102 908 130V370Q908 398 880 398H120Q92 398 92 370Z"/>
+<path id="Vector_5" fill="#D4A72C" stroke-width="1.5" stroke-linejoin="round" stroke="#92713A" d="M100 110q26 0 26 26q-10 8 -26 8"/>
+<circle id="Vector_6" fill="#7A1F2B" cx="114" cy="124" r="5"/>
+<path id="Vector_7" fill="#D4A72C" stroke-width="1.5" stroke-linejoin="round" stroke="#92713A" d="M900 110q-26 0 -26 26q10 8 26 8"/>
+<circle id="Vector_8" fill="#7A1F2B" cx="886" cy="124" r="5"/>
+<path id="Vector_9" fill="#D4A72C" stroke-width="1.5" stroke-linejoin="round" stroke="#92713A" d="M100 390q26 0 26 -26q-10 -8 -26 -8"/>
+<circle id="Vector_10" fill="#7A1F2B" cx="114" cy="376" r="5"/>
+<path id="Vector_11" fill="#D4A72C" stroke-width="1.5" stroke-linejoin="round" stroke="#92713A" d="M900 390q-26 0 -26 -26q10 -8 26 -8"/>
+<circle id="Vector_12" fill="#7A1F2B" cx="886" cy="376" r="5"/>
+<path id="Vector_13" fill="#D4A72C" stroke-width="2" stroke-linejoin="round" stroke="#92713A" d="M440 70L500 40L560 70L500 100Z"/>
+<path id="Vector_14" fill="#D4A72C" stroke-width="2" stroke-linejoin="round" stroke="#92713A" d="M440 430L500 460L560 430L500 400Z"/>
+<path id="Vector_15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#D4A72C" d="M120 250H300M700 250H880"/>
+<circle id="Vector_16" fill="#D4A72C" stroke-width="1.4" stroke="#92713A" cx="320" cy="250" r="7"/>
+<circle id="Vector_17" fill="#D4A72C" stroke-width="1.4" stroke="#92713A" cx="680" cy="250" r="7"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1"><rect width="1000" height="500" fill="white"/></clipPath>
+</defs>
+</svg>

@@ -1,0 +1,22 @@
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="god_rays" data-pivot="540 -100">
+<path id="Vector_2" fill="url(#paint0_radial_0_1)" d="M0 0H1080V1920H0Z"/>
+<path id="Vector_3" opacity="0.1" fill="#FFF1C5" d="M532 -100L548 -100L-1922.7 2000L-2002.7 2000Z"/>
+<path id="Vector_4" opacity="0.2" fill="#FFF1C5" d="M532 -100L548 -100L-1152.1 2000L-1292.1 2000Z"/>
+<path id="Vector_5" opacity="0.2" fill="#FFF1C5" d="M532 -100L548 -100L-572.4 2000L-772.4 2000Z"/>
+<path id="Vector_6" opacity="0.1" fill="#FFF1C5" d="M532 -100L548 -100L-184.3 2000L-264.3 2000Z"/>
+<path id="Vector_7" opacity="0.2" fill="#FFF1C5" d="M532 -100L548 -100L239.7 2000L99.7 2000Z"/>
+<path id="Vector_8" opacity="0.2" fill="#FFF1C5" d="M532 -100L548 -100L640 2000L440 2000Z"/>
+<path id="Vector_9" opacity="0.1" fill="#FFF1C5" d="M532 -100L548 -100L950.3 2000L870.3 2000Z"/>
+<path id="Vector_10" opacity="0.2" fill="#FFF1C5" d="M532 -100L548 -100L1374.3 2000L1234.3 2000Z"/>
+<path id="Vector_11" opacity="0.2" fill="#FFF1C5" d="M532 -100L548 -100L1852.4 2000L1652.4 2000Z"/>
+<path id="Vector_12" opacity="0.1" fill="#FFF1C5" d="M532 -100L548 -100L2342.1 2000L2262.1 2000Z"/>
+<path id="Vector_13" opacity="0.2" fill="#FFF1C5" d="M532 -100L548 -100L3112.7 2000L2972.7 2000Z"/>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(540 -100) scale(1800 1800)"><stop stop-color="#FFF1C5" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF1C5" stop-opacity="0"/></radialGradient>
+<clipPath id="clip0_0_1"><rect width="1080" height="1920" fill="white"/></clipPath>
+</defs>
+</svg>

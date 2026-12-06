@@ -1,0 +1,25 @@
+<svg width="640" height="240" viewBox="0 0 640 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="plaque">
+<path id="Vector_2" fill="#7A1F2B" stroke-width="4" stroke-linejoin="round" stroke="#4A1018" d="M20 50Q20 20 50 20H590Q620 20 620 50V190Q620 220 590 220H50Q20 220 20 190Z"/>
+<path id="Vector_3" fill="#F5E6C8" stroke-width="2.5" stroke-linejoin="round" stroke="#B8A27C" d="M44 60Q44 44 60 44H580Q596 44 596 60V180Q596 196 580 196H60Q44 196 44 180Z"/>
+<path id="Vector_4" stroke-width="3" stroke-linejoin="round" stroke="#D4A72C" d="M60 70Q60 58 72 58H568Q580 58 580 70V170Q580 182 568 182H72Q60 182 60 170Z"/>
+<circle id="Vector_5" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="70" cy="70" r="9"/>
+<circle id="Vector_6" fill="#7A1F2B" cx="70" cy="70" r="3.5"/>
+<circle id="Vector_7" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="570" cy="70" r="9"/>
+<circle id="Vector_8" fill="#7A1F2B" cx="570" cy="70" r="3.5"/>
+<circle id="Vector_9" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="70" cy="170" r="9"/>
+<circle id="Vector_10" fill="#7A1F2B" cx="70" cy="170" r="3.5"/>
+<circle id="Vector_11" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="570" cy="170" r="9"/>
+<circle id="Vector_12" fill="#7A1F2B" cx="570" cy="170" r="3.5"/>
+<path id="Vector_13" fill="#D4A72C" stroke-width="2" stroke-linejoin="round" stroke="#92713A" d="M294 20L320 4L346 20L320 36Z"/>
+<path id="Vector_14" fill="#D4A72C" stroke-width="2" stroke-linejoin="round" stroke="#92713A" d="M294 220L320 236L346 220L320 204Z"/>
+</g>
+<g id="text">
+<text id="devanagari_text" x="320" y="153" text-anchor="middle" font-family="Noto Sans Devanagari, FreeSerif, serif" font-size="100" font-weight="700" fill="#4A1018">अध्याय १</text>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1"><rect width="640" height="240" fill="white"/></clipPath>
+</defs>
+</svg>

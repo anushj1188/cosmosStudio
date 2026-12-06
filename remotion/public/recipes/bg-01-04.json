@@ -1,0 +1,15 @@
+{
+  "verse_id": "bg-01-04",
+  "channel_bug": "G",
+  "audio": "bg-01-04/voice.wav",
+  "timings": "bg-01-04/timings.json",
+  "scenes": [
+    { "type": "title", "from": 0.0, "to": 3.5,
+      "props": { "book_chip": "<BOOK · ID>", "deva": ["<line 1>"], "latin": "<Latin subtitle>" } },
+    { "type": "hook", "from": 3.5, "to": 8.0,
+      "props": { "eyebrow": "<small line>", "headline": "<BIG>", "chip": "<chip>" } },
+    { "type": "outro", "from": 40.0, "to": 46.0,
+      "props": { "left_char": "krishna", "right_char": "arjuna", "halo_svg": "lotus",
+                 "headline": "<final line>", "chips": ["<chip 1>", "<chip 2>"] } }
+  ]
+}

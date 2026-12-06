@@ -1,0 +1,21 @@
+<svg width="600" height="600" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="600" height="600" fill="none"/>
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="background"><path id="Vector" d="M600 0H0V600H600V0Z" fill="none"/></g>
+<g id="lotus" data-pivot="300 420">
+<ellipse id="Vector_2" opacity="0.9" fill="#3E8F6A" stroke-width="2" stroke="#365F46" cx="300" cy="470" rx="230" ry="40"/>
+<path id="Vector_3" fill="#F4A6C0" stroke-width="2" stroke-linejoin="round" stroke="#C8668A" transform="rotate(-70 300 440) translate(0 0)" d="M300 440C250 400 252 280 300 190C348 280 350 400 300 440Z"/>
+<path id="Vector_4" fill="#F4A6C0" stroke-width="2" stroke-linejoin="round" stroke="#C8668A" transform="rotate(70 300 440) translate(0 0)" d="M300 440C250 400 252 280 300 190C348 280 350 400 300 440Z"/>
+<path id="Vector_5" fill="#F8B8CE" stroke-width="2" stroke-linejoin="round" stroke="#C8668A" transform="rotate(-42 300 440) translate(0 0)" d="M300 440C250 400 252 280 300 190C348 280 350 400 300 440Z"/>
+<path id="Vector_6" fill="#F8B8CE" stroke-width="2" stroke-linejoin="round" stroke="#C8668A" transform="rotate(42 300 440) translate(0 0)" d="M300 440C250 400 252 280 300 190C348 280 350 400 300 440Z"/>
+<path id="Vector_7" fill="#FACADA" stroke-width="2" stroke-linejoin="round" stroke="#C8668A" transform="rotate(-18 300 440) translate(0 0)" d="M300 440C250 400 252 280 300 190C348 280 350 400 300 440Z"/>
+<path id="Vector_8" fill="#FACADA" stroke-width="2" stroke-linejoin="round" stroke="#C8668A" transform="rotate(18 300 440) translate(0 0)" d="M300 440C250 400 252 280 300 190C348 280 350 400 300 440Z"/>
+<path id="Vector_9" fill="#FDD8E4" stroke-width="2" stroke-linejoin="round" stroke="#C8668A" transform="rotate(0 300 440) translate(0 0)" d="M300 440C250 400 252 280 300 190C348 280 350 400 300 440Z"/>
+<path id="Vector_10" opacity="0.6" fill="#FFEAF0" d="M300 440C282 380 284 300 300 250C316 300 318 380 300 440Z"/>
+<ellipse id="Vector_11" fill="#F2B52A" stroke-width="1.6" stroke="#A27620" cx="300" cy="425" rx="40" ry="14"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1"><rect width="600" height="600" fill="white"/></clipPath>
+</defs>
+</svg>

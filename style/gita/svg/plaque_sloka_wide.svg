@@ -1,0 +1,25 @@
+<svg width="1000" height="260" viewBox="0 0 1000 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="plaque">
+<path id="Vector_2" fill="#7A1F2B" stroke-width="4" stroke-linejoin="round" stroke="#4A1018" d="M20 50Q20 20 50 20H950Q980 20 980 50V210Q980 240 950 240H50Q20 240 20 210Z"/>
+<path id="Vector_3" fill="#F5E6C8" stroke-width="2.5" stroke-linejoin="round" stroke="#B8A27C" d="M44 60Q44 44 60 44H940Q956 44 956 60V200Q956 216 940 216H60Q44 216 44 200Z"/>
+<path id="Vector_4" stroke-width="3" stroke-linejoin="round" stroke="#D4A72C" d="M60 70Q60 58 72 58H928Q940 58 940 70V190Q940 202 928 202H72Q60 202 60 190Z"/>
+<circle id="Vector_5" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="70" cy="70" r="9"/>
+<circle id="Vector_6" fill="#7A1F2B" cx="70" cy="70" r="3.5"/>
+<circle id="Vector_7" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="930" cy="70" r="9"/>
+<circle id="Vector_8" fill="#7A1F2B" cx="930" cy="70" r="3.5"/>
+<circle id="Vector_9" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="70" cy="190" r="9"/>
+<circle id="Vector_10" fill="#7A1F2B" cx="70" cy="190" r="3.5"/>
+<circle id="Vector_11" fill="#D4A72C" stroke-width="1.6" stroke="#92713A" cx="930" cy="190" r="9"/>
+<circle id="Vector_12" fill="#7A1F2B" cx="930" cy="190" r="3.5"/>
+<path id="Vector_13" fill="#D4A72C" stroke-width="2" stroke-linejoin="round" stroke="#92713A" d="M474 20L500 4L526 20L500 36Z"/>
+<path id="Vector_14" fill="#D4A72C" stroke-width="2" stroke-linejoin="round" stroke="#92713A" d="M474 240L500 256L526 240L500 224Z"/>
+</g>
+<g id="text">
+<text id="devanagari_text" x="500" y="164" text-anchor="middle" font-family="Noto Sans Devanagari, FreeSerif, serif" font-size="104" font-weight="700" fill="#4A1018">श्रीमद्भगवद्गीता</text>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1"><rect width="1000" height="260" fill="white"/></clipPath>
+</defs>
+</svg>

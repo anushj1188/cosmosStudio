@@ -1,0 +1,98 @@
+{
+  "verse_id": "bg-01-01",
+  "channel_bug": "G",
+  "audio": "voice.wav",
+  "timings": "timings.json",
+  "scenes": [
+    {
+      "type": "title",
+      "from": 0.0,
+      "to": 3.6,
+      "props": {
+        "book_chip": "BHAGAVAD GITA · 1.1",
+        "deva": [
+          "धर्मक्षेत्रे",
+          "कुरुक्षेत्रे समवेता युयुत्सवः",
+          "मामकाः पाण्डवाश्चैव",
+          "किमकुर्वत सञ्जय ॥१॥"
+        ],
+        "latin": "Bhagavad Gita 1.1"
+      }
+    },
+    {
+      "type": "hook",
+      "from": 3.6,
+      "to": 8.2,
+      "props": {
+        "eyebrow": "HIDDEN IN",
+        "headline": "ONE WORD",
+        "chip": "A HIDDEN CONFESSION"
+      }
+    },
+    {
+      "type": "two_armies",
+      "from": 8.2,
+      "to": 13.6,
+      "props": {
+        "left_army": "army_kaurava",
+        "right_army": "army_pandava",
+        "keyword": "KURUKSHETRA",
+        "background": "bg_battlefield_dusk"
+      }
+    },
+    {
+      "type": "dialogue",
+      "from": 13.6,
+      "to": 23.3,
+      "props": {
+        "left":  { "char": "dhritarashtra", "pose": "dhrit_listening", "label": "BLIND KING",   "chip_tint": "maroon" },
+        "right": { "char": "sanjaya",       "pose": "sanjaya_reporting","label": "DIVINE SIGHT","chip_tint": "cool", "icon": "👁" },
+        "background": "bg_palace"
+      }
+    },
+    {
+      "type": "verse_plaque",
+      "from": 23.3,
+      "to": 34.0,
+      "props": {
+        "deva": ["मामकाः", "पाण्डवाश्चैव"],
+        "latin": "my sons · the sons of Pandu",
+        "highlighted_words": ["मामकाः", "पाण्डवाश्चैव"],
+        "caption": "HE ASKS"
+      }
+    },
+    {
+      "type": "emphasis",
+      "from": 34.0,
+      "to": 39.4,
+      "props": {
+        "big_text": "MY SONS",
+        "sub_text": "AND THE SONS OF PANDU",
+        "halo_color": "hot"
+      }
+    },
+    {
+      "type": "reflection",
+      "from": 39.4,
+      "to": 46.0,
+      "props": {
+        "glyph_svg": "inverted_tree",
+        "left":  { "char": "dhritarashtra", "pose": "dhrit_grieving" },
+        "right": { "char": "sanjaya",       "pose": "idle" },
+        "dividing_line": true
+      }
+    },
+    {
+      "type": "outro",
+      "from": 46.0,
+      "to": 52.0,
+      "props": {
+        "left_char": "krishna",
+        "right_char": "arjuna",
+        "halo_svg": "lotus",
+        "headline": "ONE WORD.",
+        "chips": ["700 VERSES BEGIN HERE", "BHAGAVAD GITA · CH 1"]
+      }
+    }
+  ]
+}

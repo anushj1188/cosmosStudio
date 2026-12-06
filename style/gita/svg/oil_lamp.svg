@@ -1,0 +1,51 @@
+<svg width="600" height="700" viewBox="0 0 600 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="600" height="700" fill="none"/>
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="background"><path id="Vector" d="M600 0H0V700H600V0Z" fill="none"/></g>
+<g id="oil-lamp">
+<g id="halo" data-pivot="300 230">
+<circle id="Vector_2" fill="url(#paint0_radial_0_1)" cx="300" cy="230" r="260"/>
+</g>
+<g id="base" data-pivot="300 610">
+<path id="Vector_3" fill="#B8832C" stroke-width="2.4" stroke-linejoin="round" stroke="#7F5821" d="M190 640C190 618 230 604 300 604C370 604 410 618 410 640C410 664 370 676 300 676C230 676 190 664 190 640Z"/>
+<path id="Vector_4" fill="#D4A72C" stroke-width="2.2" stroke-linejoin="round" stroke="#906E21" d="M240 604L252 540H348L360 604C340 596 260 596 240 604Z"/>
+<path id="Vector_5" opacity="0.8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#F3CD70" d="M206 640C240 660 360 660 394 640"/>
+<path id="Vector_6" opacity="0.8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#92713A" d="M256 560H344"/>
+</g>
+<g id="body" data-pivot="300 470">
+<path id="Vector_7" fill="#D4A72C" stroke-width="2.6" stroke-linejoin="round" stroke="#906E21" d="M150 400C150 340 220 330 300 330C380 330 450 340 450 400C450 480 390 540 300 548C210 540 150 480 150 400Z"/>
+<path id="Vector_8" opacity="0.7" fill="#F6DB8C" d="M170 420C170 380 210 352 260 346C220 380 210 440 240 500C200 480 170 460 170 420Z"/>
+<path id="Vector_9" opacity="0.5" fill="#92713A" d="M400 360C430 380 440 430 420 470C400 510 370 530 340 540C380 500 400 430 400 360Z"/>
+<path id="Vector_10" opacity="0.8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="#92713A" d="M170 430C220 460 380 460 430 430"/>
+<circle id="Vector_11" fill="#F6DB8C" stroke-width="1.4" stroke="#92713A" cx="220" cy="470" r="7"/>
+<circle id="Vector_12" fill="#F6DB8C" stroke-width="1.4" stroke="#92713A" cx="260" cy="490" r="7"/>
+<circle id="Vector_13" fill="#F6DB8C" stroke-width="1.4" stroke="#92713A" cx="300" cy="496" r="7"/>
+<circle id="Vector_14" fill="#F6DB8C" stroke-width="1.4" stroke="#92713A" cx="340" cy="490" r="7"/>
+<circle id="Vector_15" fill="#F6DB8C" stroke-width="1.4" stroke="#92713A" cx="380" cy="470" r="7"/>
+<path id="Vector_16" fill="#B01E2A" stroke-width="2" stroke-linejoin="round" stroke="#FFF0BE" d="M300 400L322 430L300 462L278 430Z"/>
+</g>
+<g id="rim" data-pivot="300 340">
+<path id="Vector_17" fill="#F3CD70" stroke-width="2.4" stroke-linejoin="round" stroke="#A3854A" d="M170 352C170 322 230 308 300 308C370 308 430 322 430 352C430 372 370 384 300 384C230 384 170 372 170 352Z"/>
+<path id="Vector_18" fill="#5A3410" stroke-width="1.5" stroke-linejoin="round" stroke="#92713A" d="M200 352C200 336 240 326 300 326C360 326 400 336 400 352C400 366 360 372 300 372C240 372 200 366 200 352Z"/>
+<ellipse id="Vector_19" opacity="0.8" fill="#E8B04A" cx="300" cy="350" rx="90" ry="12"/>
+</g>
+<g id="spout" data-pivot="430 340">
+<path id="Vector_20" fill="#D4A72C" stroke-width="2.4" stroke-linejoin="round" stroke="#906E21" d="M424 336C470 322 510 310 540 270C548 262 560 268 556 280C540 330 480 372 424 372Z"/>
+<path id="Vector_21" opacity="0.6" fill="#F6DB8C" d="M452 336C486 328 512 316 534 290C524 326 490 352 452 358Z"/>
+<circle id="Vector_22" fill="#5A3410" stroke-width="1.8" stroke="#92713A" cx="550" cy="270" r="8"/>
+</g>
+<g id="wick" data-pivot="552 266">
+<path id="Vector_23" fill="#3A2A20" stroke-width="1.5" stroke-linejoin="round" stroke="#34231A" d="M547 268L553 244L559 268Z"/>
+</g>
+<g id="flame" data-pivot="553 246">
+<path id="Vector_24" fill="#F28C28" stroke-width="2" stroke-linejoin="round" stroke="#B8501A" d="M553 246C520 214 530 170 553 130C560 160 590 176 586 214C584 232 570 244 553 246Z"/>
+<path id="Vector_25" opacity="1" fill="#F6D45C" d="M553 242C534 218 540 190 553 164C562 184 576 198 572 220C570 234 562 240 553 242Z"/>
+<path id="Vector_26" opacity="1" fill="#FFF4C0" d="M553 238C543 224 546 208 553 194C560 206 566 216 562 228C560 234 556 238 553 238Z"/>
+</g>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(300 230) scale(260 260)"><stop stop-color="#FFE9A0" stop-opacity="0.8"/><stop offset="0.5" stop-color="#F6B84C" stop-opacity="0.3"/><stop offset="1" stop-color="#F28C28" stop-opacity="0"/></radialGradient>
+<clipPath id="clip0_0_1"><rect width="600" height="700" fill="white"/></clipPath>
+</defs>
+</svg>

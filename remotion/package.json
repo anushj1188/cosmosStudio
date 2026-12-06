@@ -1,0 +1,21 @@
+{
+  "name": "cosmosstudio-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "remotion studio src/index.tsx",
+    "render": "remotion render src/index.tsx GitaShort out/remotion.mp4 --concurrency=4"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.280",
+    "@remotion/cli": "4.0.280",
+    "@remotion/renderer": "4.0.280",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.280"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.3",
+    "typescript": "5.4.5"
+  }
+}

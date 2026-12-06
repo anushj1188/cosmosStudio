@@ -1,0 +1,23 @@
+<svg width="600" height="1000" viewBox="0 0 600 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="600" height="1000" fill="none"/>
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="background"><path id="Vector" d="M600 0H0V1000H600V0Z" fill="none"/></g>
+<g id="bow" data-pivot="300 500">
+<path id="Vector_2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#E9D7AE" d="M300 142.5L300 922"/>
+<path id="Vector_3" fill="#6B4A2E" stroke-width="1.8" stroke-linejoin="round" stroke="#513622" d="M300 130.5C312 174.5 390 244.5 390 490C390 560 340 810 300 934L294 926C328 810 378 560 378 490C378 244.5 302 174.5 294 130.5Z"/>
+<path id="Vector_4" opacity="0.8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#A68E71" d="M304 184.5C384 254.5 384 510 330 780"/>
+<path id="Vector_5" fill="#D4A72C" stroke-width="1.2" stroke-linejoin="round" stroke="#906E21" d="M295 124.5L305 124.5L304 140.5L296 140.5Z"/>
+<path id="Vector_6" fill="#D4A72C" stroke-width="1.2" stroke-linejoin="round" stroke="#906E21" d="M295 940L305 940L304 924L296 924Z"/>
+<path id="Vector_7" fill="#553F32" stroke-width="1.3" stroke-linejoin="round" stroke="#442F24" d="M290 478L310 478L311 524L289 524Z"/>
+<path id="Vector_8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#D4A72C" d="M290 488L310 488M290 500L310 500M290 512L310 512"/>
+</g>
+<g id="arrow" data-pivot="300 500">
+<path id="Vector_9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#7A5232" d="M300 140V860"/>
+<path id="Vector_10" fill="#D8D8E0" stroke-width="1.4" stroke-linejoin="round" stroke="#928B8D" d="M300 120L312 160L300 152L288 160Z"/>
+<path id="Vector_11" fill="#B01E2A" stroke-width="1.2" stroke-linejoin="round" stroke="#7A1C20" d="M290 840L300 820L310 840L300 870Z"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1"><rect width="600" height="1000" fill="white"/></clipPath>
+</defs>
+</svg>

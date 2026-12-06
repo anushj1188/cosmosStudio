@@ -1,0 +1,19 @@
+<svg width="600" height="900" viewBox="0 0 600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Generated illustration" clip-path="url(#clip0_0_1)">
+<g id="torch" data-pivot="300 880">
+<path id="Vector_2" fill="#6B4A2E" stroke-width="2.5" stroke-linejoin="round" stroke="#513622" d="M286 520H314L322 880H278Z"/>
+<path id="Vector_3" fill="#2A2018" stroke-width="2.2" stroke-linejoin="round" stroke="#2A1D15" d="M270 500H330L318 560H282Z"/>
+<path id="Vector_4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#D4A72C" d="M276 540H324M280 548H320"/>
+<circle id="Vector_5" fill="url(#paint0_radial_0_1)" cx="300" cy="400" r="150"/>
+<g id="flame_large" data-pivot="300 505">
+<path id="Vector_6" fill="#E8821E" stroke-width="2" stroke-linejoin="round" stroke="#AF621A" d="M300 505C230 463 232.8 351 288.8 239C314 309 342 323 347.6 379C384 435 350.4 496.6 300 505Z"/>
+<path id="Vector_7" fill="#F6D45C" d="M300 505C258 477 260.8 407 294.4 337C311.2 379 328 387.4 330.8 426.6C350.4 463 330.8 499.4 300 505Z"/>
+<path id="Vector_8" fill="#FFF4C0" d="M300 505C280.4 485.4 283.2 443.4 300 407C316.8 443.4 322.4 485.4 300 505Z"/>
+</g>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(300 400) scale(150 150)"><stop stop-color="#FFE9A0" stop-opacity="0.6"/><stop offset="1" stop-color="#F28C28" stop-opacity="0"/></radialGradient>
+<clipPath id="clip0_0_1"><rect width="600" height="900" fill="white"/></clipPath>
+</defs>
+</svg>

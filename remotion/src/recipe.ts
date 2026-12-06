@@ -1,0 +1,85 @@
+// Recipe = per-verse data that drives the renderer.
+// Any new verse ships as a JSON of this shape; no component code changes.
+//
+// scenes[] runs in order; each entry carries its own timing window + per-type props.
+// New scene types get a new entry in the SceneType union + a matching component
+// in GitaShort.tsx. No channel of thought touches the specific-verse content.
+
+export type Chip = { label: string; tint: "gold" | "cream" | "hot" | "cool" | "maroon"; };
+
+export type TitleProps = {
+  book_chip: string;           // "BHAGAVAD GITA · 1.1"
+  deva: string[];              // ["धर्मक्षेत्रे", "कुरुक्षेत्रे समवेता युयुत्सवः", ...]
+  latin: string;               // "Bhagavad Gita 1.1"
+};
+
+export type HookProps = {
+  eyebrow: string;             // "HIDDEN IN"
+  headline: string;            // "ONE WORD"
+  chip: string;                // "A HIDDEN CONFESSION"
+};
+
+export type ArmiesProps = {
+  left_army: string;           // svg filename stem — "army_kaurava"
+  right_army: string;
+  keyword: string;             // "KURUKSHETRA"
+  background: string;          // "bg_battlefield_dusk"
+};
+
+export type DialogueProps = {
+  left:  { char: string; pose: PoseKey; label?: string; chip_tint?: Chip["tint"] };
+  right: { char: string; pose: PoseKey; label?: string; chip_tint?: Chip["tint"]; icon?: string };
+  background: string;          // "bg_palace"
+};
+
+export type VersePlaqueProps = {
+  deva: string[];
+  latin: string;
+  highlighted_words?: string[];// bold these Sanskrit words
+  caption?: string;            // "HE ASKS"
+};
+
+export type EmphasisProps = {
+  big_text: string;            // "MY SONS"
+  sub_text?: string;           // "AND THE SONS OF PANDU"
+  halo_color?: "gold" | "hot" | "cool";
+};
+
+export type ReflectionProps = {
+  glyph_svg: string;           // "inverted_tree" | "lotus"
+  left:  { char: string; pose: PoseKey };
+  right: { char: string; pose: PoseKey };
+  dividing_line?: boolean;
+};
+
+export type OutroProps = {
+  left_char: string;           // "krishna"
+  right_char: string;          // "arjuna"
+  halo_svg?: string;           // "lotus" (default)
+  headline: string;            // "ONE WORD."
+  chips: string[];             // ["700 VERSES BEGIN HERE", "BHAGAVAD GITA · CH 1"]
+};
+
+export type PoseKey =
+  | "idle"
+  | "sanjaya_reporting"
+  | "dhrit_grieving"
+  | "dhrit_listening";
+
+export type Scene =
+  | { type: "title";       from: number; to: number; props: TitleProps }
+  | { type: "hook";        from: number; to: number; props: HookProps }
+  | { type: "two_armies";  from: number; to: number; props: ArmiesProps }
+  | { type: "dialogue";    from: number; to: number; props: DialogueProps }
+  | { type: "verse_plaque";from: number; to: number; props: VersePlaqueProps }
+  | { type: "emphasis";    from: number; to: number; props: EmphasisProps }
+  | { type: "reflection";  from: number; to: number; props: ReflectionProps }
+  | { type: "outro";       from: number; to: number; props: OutroProps };
+
+export type Recipe = {
+  verse_id: string;            // "bg-01-01"
+  channel_bug: string;         // "G"
+  audio: string;               // "voice.wav" (in public/)
+  timings: string;             // "timings.json" (in public/)
+  scenes: Scene[];
+};
