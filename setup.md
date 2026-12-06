@@ -23,7 +23,7 @@ uv pip install -e .
 
 Installs deps from `pyproject.toml`: kokoro-onnx, faster-whisper, pydantic, pyyaml, numpy, truststore.
 
-Indic Parler-TTS (default TTS: ai4bharat, Apache-2.0 weights, Indian English + Sanskrit voices).
+Indic Parler-TTS (default TTS: ai4bharat, Apache-2.0 weights, multilingual Indian voices).
 It needs torch, so it lives in its own venv, called from `providers/parler_worker.py`:
 
 ```bash
@@ -126,16 +126,15 @@ F5-TTS learns to clone your voice from a short clean audio sample.
 
 ## Step 5: Pronunciations lexicon (optional now, essential later)
 
-Sanskrit and proper nouns often mispronounce. Fix them in `config/channels/gita.yaml` → `voice.pronunciations`:
+Proper nouns and loan-words the TTS mispronounces go in `config/channels/<channel>.yaml` → `voice.pronunciations`:
 
 ```yaml
 pronunciations:
-  Kurukshetra: "Kuruk-shetra"
-  Dhritarashtra: "Dree-ta-raash-tra"
-  Duryodhana: "Door-yodhana"
-  Drona: "Drohna"
-  Arjuna: "Ar-joo-nah"
+  Yosemite: "Yoh-sem-it-ee"
+  Nguyen:   "Ngwen"
 ```
+
+Channel-specific lexicons (e.g. the Gita channel's cast of Sanskrit names) live in each channel's own config; see `docs/<channel>/README.md`.
 
 **Rules:**
 - One token per entry (no spaces, no commas).

@@ -43,169 +43,54 @@ One episode = one file pair:
 
 Then `bin/render-verse <episode-id>` orchestrates:
 
-1. **F5-TTS** narrates the respelled script using your cloned voice
+1. **Parler** narrates the script; an optional recited opener (from `authored.recitation.padas`) is prepended in the same voice bed
 2. **Whisper** extracts word-level timings for caption sync
 3. **Remotion** renders scenes (React-based, recipe-driven)
-4. **ffmpeg** faststart-remuxes to MP4
+4. **ffmpeg** faststart-remuxes to MP4, then concats the recurring `_outro/subscribe_cta.mp4`
 
-Output: `content/<channel>/<episode-id>/remotion.mp4` in ~4–6 min total.
+Output: `content/<channel>/<episode-id>/final.mp4` (with the subscribe CTA) and `remotion.mp4` (without it) in ~5–8 min total.
 
 ```mermaid
 flowchart LR
-    A[authored.yaml] --> B[F5-TTS]
+    A[authored.yaml] --> B[Parler narration + optional recited opener]
     A --> C[recipe.json]
     B --> D[voice.wav]
     D --> E[Whisper]
     E --> F[timings.json]
     C --> G[Remotion]
     F --> G
-    G --> H[frames]
-    H --> I[ffmpeg mux]
-    D --> I
+    G --> H[remotion.mp4]
+    H --> I[concat subscribe CTA]
     I --> J[final.mp4]
 ```
 
 ---
 
-## Example: `authored.yaml`
+## Episode files
 
-Lives at `content/<channel>/<episode-id>/authored.yaml`. **The `content/` directory is gitignored** — a fresh clone has no examples checked in, so the full example is reproduced here.
+Each episode ships two files. `authored.yaml` is the words (script, optional recited opener, metadata). `recipe.json` is the visuals (scenes, chip text, backgrounds). The pipeline won't render until both exist.
 
-```yaml
-# content/gita/bg-01-02/authored.yaml
-topic: "Bhagavad Gita 1.2"
-opener: "Bhagavad Gita. Chapter one, verse two."
-
-facts:
-  - claim: "Verse 1.2 is spoken by Sanjaya, narrating to Dhritarashtra."
-    source: "Bhagavad Gita 1.2 (Sanskrit text)"
-    verified: true
-  - claim: "Duryodhana approached Drona under the pretense of respect, but actually to palliate his own nervousness."
-    source: "Swami Mukundananda commentary on BG 1.2"
-    verified: true
-
-script:
-  hook_variants:
-    - {text: "The king who demanded war now walks to his teacher afraid.", score: 8.7}
-    - {text: "Duryodhana saw the Pandava army — and his courage cracked.", score: 8.5}
-  setup: >-
-    Sanjay answers the blind king. On the battlefield, Duryodhana has seen
-    the Pandava army drawn up for war — and it is larger than he expected.
-  beats:
-    - >-
-      He is the cruel prince who demeaned the Pandavas since childhood.
-      Now, standing before their massed troops, his certainty breaks.
-    - >-
-      He walks to Dronacharya, his teacher, under the pretense of respect.
-    - >-
-      But the move is confession.
-  payoff: "The next nine verses of the Gita come from a frightened king trying to look brave."
-  loop_line: "The war he insisted on is already testing him."
-  keywords: [Sanjay, Duryodhana, Drona, Pandava, army, teacher, afraid, fear]
-
-metadata:
-  title: "The King Who Was Afraid — Bhagavad Gita 1.2"
-  description: |
-    Sanjay tells the blind king what his son did on the battlefield.
-    Duryodhana — the prince who demanded this war — walks to his teacher
-    Drona the moment he sees the Pandava army.
-  tags: [bhagavad gita 1.2, duryodhana, dronacharya, mahabharata]
-```
-
-**Hard rules**:
-- Total 120–160 spoken words (~45–60 s at F5-TTS pacing).
-- Hook under 12 words, period at end.
-- Every claim in `facts:` cited or marked `verified: false`.
-- Proper nouns the TTS mispronounces → add to `config/channels/<channel>.yaml` → `voice.pronunciations` (one token per entry, hyphens for syllable breaks).
-- Fields the pipeline reads: `topic`, `opener`, `script.hook_variants[0].text`, `script.setup`, `script.beats[]`, `script.payoff`, `script.loop_line`, `script.keywords`. `facts` and `metadata` are not consumed by the renderer (they're for your records + future publishing).
+For the full shape with every field explained, see [development.md](development.md). For channel-specific conventions (e.g. Sanskrit recitation padas), see the channel docs under `docs/<channel>/`.
 
 ---
 
-## Example: `recipe.json`
+## Scene types
 
-Lives at `remotion/public/recipes/<episode-id>.json`. Scene types + their `props` are typed in [`remotion/src/recipe.ts`](remotion/src/recipe.ts).
-
-```json
-{
-  "verse_id": "bg-01-02",
-  "channel_bug": "G",
-  "audio": "bg-01-02/voice.wav",
-  "timings": "bg-01-02/timings.json",
-  "scenes": [
-    {
-      "type": "title", "from": 0.0, "to": 3.5,
-      "props": {
-        "book_chip": "BHAGAVAD GITA · 1.2",
-        "deva": [
-          "सञ्जय उवाच",
-          "दृष्ट्वा तु पाण्डवानीकं",
-          "व्यूढं दुर्योधनस्तदा",
-          "आचार्यमुपसङ्गम्य राजा वचनमब्रवीत् ॥२॥"
-        ],
-        "latin": "Bhagavad Gita 1.2 · Sanjay said"
-      }
-    },
-    {
-      "type": "hook", "from": 3.5, "to": 8.0,
-      "props": {
-        "eyebrow": "A KING WHO",
-        "headline": "DEMANDED WAR",
-        "chip": "NOW WALKS AFRAID"
-      }
-    },
-    {
-      "type": "two_armies", "from": 8.0, "to": 14.0,
-      "props": {
-        "left_army": "army_pandava",
-        "right_army": "army_pandava",
-        "keyword": "PANDAVA ARMY",
-        "background": "bg_battlefield_dusk"
-      }
-    },
-    {
-      "type": "dialogue", "from": 14.0, "to": 26.0,
-      "props": {
-        "left":  { "char": "duryodhana", "pose": "idle", "label": "DURYODHANA", "chip_tint": "maroon" },
-        "right": { "char": "drona",      "pose": "idle", "label": "DRONA · TEACHER", "chip_tint": "cool" },
-        "background": "bg_palace"
-      }
-    },
-    {
-      "type": "dialogue", "from": 26.0, "to": 36.0,
-      "props": {
-        "left":  { "char": "dhritarashtra", "pose": "dhrit_listening",    "label": "BLIND KING",   "chip_tint": "maroon" },
-        "right": { "char": "sanjaya",       "pose": "sanjaya_reporting",  "label": "DIVINE SIGHT", "chip_tint": "cool", "icon": "👁" },
-        "background": "bg_palace"
-      }
-    },
-    {
-      "type": "outro", "from": 36.0, "to": 45.7,
-      "props": {
-        "left_char": "duryodhana",
-        "right_char": "drona",
-        "halo_svg": "lotus",
-        "headline": "NINE VERSES FOLLOW.",
-        "chips": ["BHAGAVAD GITA · 1.3 — 1.11", "ONE SHAKEN KING"]
-      }
-    }
-  ]
-}
-```
-
-**8 scene types**:
+Nine scene types ship. Each is a React component in `remotion/src/GitaShort.tsx`; props are typed in [`remotion/src/recipe.ts`](remotion/src/recipe.ts).
 
 | Type | What it renders |
 |---|---|
-| `title` | Scroll plaque with full verse text + chip + orbiting lamp |
+| `title` | Scroll plaque with multi-line opener text + chip + orbiting lamp |
 | `hook` | Dark spotlit backdrop + eyebrow + big pulsing headline + chip |
 | `two_armies` | Silhouettes split by a dashed divider + keyword chip |
 | `dialogue` | Two rigged characters + tag chips + background |
-| `verse_plaque` | Verse card + two counter chips + caption |
+| `verse_plaque` | Card with primary + secondary text, counter chips, caption |
 | `emphasis` | One big pulse, other greys out |
-| `reflection` | Glyph (lotus/tree/…) + two characters + dividing line |
+| `reflection` | Glyph (lotus/tree/…) + two characters + optional dividing line |
+| `spotlight` | One character large and centred under a soft light, slow push-in |
 | `outro` | Two characters rise + halo + headline + chip stack |
 
-Props per type are in [`remotion/src/recipe.ts`](remotion/src/recipe.ts). Scene times (`from`/`to`) are seconds; they should add up to (or be ≤) the voice duration in `timings.json`.
+Every scene may also carry `"cue": "<first words spoken in it>"` — `bin/mix-audio.py` snaps `from`/`to` to the voice timings, so scenes stay in sync no matter how long the narration ends up. A separate 6 s **subscribe CTA** is concat'd after every render from `content/<channel>/_outro/subscribe_cta.mp4` — not a scene type, a post-step.
 
 ---
 
@@ -249,33 +134,24 @@ The React renderer file is called `GitaShort.tsx` for historical reasons — it 
 
 ---
 
-## What's shipped in the `gita` channel
-
-**19 rigged characters**: Krishna, Arjuna, Dhritarashtra, Sanjaya, Duryodhana, Drona, Bhishma, Karna, Yudhishthira, Bhima, Nakula+Sahadeva, Vyasa, Krishna Vishvarupa, Draupadi, Dushasana, Kunti, Gandhari, Shakuni, Abhimanyu.
-
-**7 backgrounds**: Battlefield (dawn), Battlefield (dusk), Palace, Sabha court, Celestial, Ashram, Chariot interior.
-
-**10 props**: chariot, oil lamp, gandiva bow, panchajanya conch, pandava conches (5 variants), sudarshana chakra, gada mace, lotus, inverted tree, Devanagari plaque frame.
-
-Episodes rendered: `bg-01-01`, `bg-01-02`, `bg-01-03`.
-
----
-
 ## Documentation
 
 - **[setup.md](setup.md)** — install Python + Node deps, record your voice (one-time machine setup)
 - **[development.md](development.md)** — write and render a new episode end-to-end
-- **[CLAUDE.md](CLAUDE.md)** — technical repo guide for Claude Code
+- **[docs/gita/](docs/gita/README.md)** — the Bhagavad Gita channel's conventions (recitation shape, shipped characters/backgrounds/props, voice descriptions)
+- **[CLAUDE.md](CLAUDE.md)** — technical repo guide for agents / Claude Code
 
 ---
 
 ## Tech stack
 
-- [**F5-TTS**](https://github.com/SWivid/F5-TTS) — zero-shot voice cloning (CC-BY-NC weights)
-- [**faster-whisper**](https://github.com/SYSTRAN/faster-whisper) — speech-to-text + word timings
-- [**Remotion 4**](https://www.remotion.dev) — React-based video framework
+- [**Indic Parler-TTS**](https://huggingface.co/ai4bharat/indic-parler-tts) — default English narrator (Apache-2.0, publishable); description-driven voices like "Raghav" and "Aman" from `config/channels/<channel>.yaml`
+- [**Kokoro-82M**](https://github.com/thewh1teagle/kokoro-onnx) — alternative narrator (Apache-2.0, publishable); IPA-driven, supports a speaker cast
+- [**F5-TTS**](https://github.com/SWivid/F5-TTS) — optional zero-shot voice clone (CC-BY-NC, non-commercial); kept behind the `.[f5]` extra
+- [**faster-whisper**](https://github.com/SYSTRAN/faster-whisper) — speech-to-text + word-level timings for caption sync
+- [**Remotion 4**](https://www.remotion.dev) — React-based video framework; one generic composition dispatches scene types from the recipe
 - **Rigged SVG characters** — drawn in Figma, pivot-driven joint rotations
-- **ffmpeg** — video remux
+- **ffmpeg** — mux, loudnorm, concat (subscribe CTA stitched after every render)
 
 ---
 
