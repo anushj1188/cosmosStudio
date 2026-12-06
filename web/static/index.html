@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cosmosStudio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    --bg: #0e3b44; --panel: #0a2a30; --panel-2: #123b43; --border: #1e5560;
+    --text: #efeadf; --dim: #87a1a5; --gold: #ffd54a; --red: #c73e1d;
+    --green: #78d26a; --accent: #5b8fd4; --maroon: #7a1f2b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Georgia, serif;
+         background: var(--bg); color: var(--text); }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--border);
+           display: flex; align-items: center; gap: 16px; }
+  header img { height: 44px; border-radius: 50%; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+  header .sub { color: var(--dim); font-size: 13px; }
+  main { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 80px); }
+  aside { background: var(--panel); border-right: 1px solid var(--border); padding: 18px 0; }
+  aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--dim); margin: 0 0 10px; padding: 0 24px; }
+  aside .ch { padding: 12px 24px; cursor: pointer; border-left: 3px solid transparent; transition: background 0.1s; }
+  aside .ch:hover { background: var(--panel-2); }
+  aside .ch.active { background: var(--panel-2); border-left-color: var(--gold); }
+  aside .ch .n { font-weight: 600; }
+  aside .ch .m { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  section { padding: 24px 32px; }
+  .row { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+  .btn { background: var(--gold); color: #1a1020; border: none; padding: 9px 16px;
+         border-radius: 6px; font-weight: 700; cursor: pointer; font: inherit; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  input, select { background: var(--panel); color: var(--text); border: 1px solid var(--border);
+                  padding: 8px 10px; border-radius: 6px; font: inherit; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .card video, .card .thumb { background: #000; width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; }
+  .card .thumb { display: flex; align-items: center; justify-content: center; color: var(--dim);
+                 font-size: 12px; background: var(--panel-2); gap: 6px; flex-direction: column; }
+  .card .meta { padding: 10px 12px; }
+  .card .meta .id { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; }
+  .card .meta .flags { font-size: 10px; color: var(--dim); margin-top: 4px; display: flex; gap: 5px; }
+  .card .meta .flags span { padding: 2px 6px; border-radius: 3px; background: var(--panel-2); }
+  .card .meta .flags span.on { color: var(--green); background: rgba(120,210,106,0.15); }
+  .card .meta .flags span.off { color: #6b4040; }
+  .card .meta .act { margin-top: 8px; display: flex; gap: 6px; }
+  .card .meta .act .btn { padding: 5px 10px; font-size: 11px; }
+  .runs { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+          padding: 14px 18px; margin-top: 24px; }
+  .runs h3 { margin: 0 0 10px; font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+  .run { padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
+  .run:first-child { border-top: 0; padding-top: 4px; }
+  .run .head { display: flex; justify-content: space-between; align-items: center; }
+  .run .tail { color: var(--dim); font-family: ui-monospace, Menlo, monospace; font-size: 10.5px;
+               white-space: pre-wrap; margin-top: 6px; max-height: 140px; overflow-y: auto;
+               background: #061b20; padding: 8px; border-radius: 4px; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11px;
+          background: var(--panel-2); color: var(--dim); }
+  .chip.live { background: rgba(199, 62, 29, 0.25); color: #ff8870; }
+  .chip.done { background: rgba(120,210,106,0.18); color: var(--green); }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border);
+           border-radius: 12px; padding: 20px; min-width: 420px; max-width: 90vw; }
+  dialog::backdrop { background: rgba(0,0,0,0.6); }
+  dialog .close { position: absolute; top: 10px; right: 14px; background: none; border: none;
+                  color: var(--dim); font-size: 22px; cursor: pointer; }
+  .svgs { margin: 12px 0 20px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .svgs span { font-size: 10.5px; padding: 3px 7px; background: var(--panel-2);
+               border-radius: 10px; color: var(--dim); }
+
+  /* --- new-episode dialog --- */
+  #new-ep { max-width: 460px; width: 92vw; padding: 26px 28px 22px;
+            border-top: 2px solid var(--gold); position: relative; }
+  #new-ep::backdrop { background: rgba(0,0,0,0.65); backdrop-filter: blur(3px); }
+  #new-ep[open] { animation: newep-in 180ms cubic-bezier(.2,.9,.3,1); }
+  @keyframes newep-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0)   scale(1); }
+  }
+  .newep-eyebrow { font-size: 10.5px; letter-spacing: 2.4px; color: var(--gold);
+                   text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .newep-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.3px;
+                 font-family: Georgia, 'Times New Roman', serif; }
+  .newep-rule { display: flex; align-items: center; gap: 10px; margin: 14px 0 20px; }
+  .newep-rule::before, .newep-rule::after { content: ''; flex: 1; height: 1px;
+                                            background: var(--border); }
+  .newep-rule span { width: 5px; height: 5px; border-radius: 50%; background: var(--gold);
+                     box-shadow: 0 0 6px rgba(255,213,74,0.4); }
+  .newep-field { margin-bottom: 14px; }
+  .newep-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.6px;
+                 color: var(--dim); margin-bottom: 7px; display: block; font-weight: 600; }
+  .newep-chan { font-size: 12px; padding: 4px 11px; color: var(--text);
+                background: var(--panel-2); border: 1px solid var(--border); }
+  .newep-input-wrap { position: relative; }
+  #newep-input { width: 100%; padding: 12px 36px 12px 13px;
+                 font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 14px;
+                 border-radius: 6px; transition: border-color 120ms, box-shadow 120ms; }
+  #newep-input:focus { outline: none; border-color: var(--gold);
+                       box-shadow: 0 0 0 3px rgba(255,213,74,0.18); }
+  #newep-input.err { border-color: var(--red); box-shadow: 0 0 0 3px rgba(199,62,29,0.18); }
+  .newep-dot { position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+               width: 7px; height: 7px; border-radius: 50%; background: var(--border);
+               transition: background 120ms, box-shadow 120ms; }
+  .newep-dot.ok  { background: var(--gold); box-shadow: 0 0 7px rgba(255,213,74,0.55); }
+  .newep-dot.err { background: var(--red);  box-shadow: 0 0 7px rgba(199,62,29,0.45); }
+  .newep-hint { font-size: 11.5px; color: var(--dim); margin-top: 6px; line-height: 1.5; }
+  .newep-hint code { font-family: ui-monospace, Menlo, monospace; background: var(--panel-2);
+                     padding: 1px 5px; border-radius: 3px; font-size: 11px; color: var(--text); }
+  .newep-hint .err-msg { color: #ff8870; display: none; }
+  .newep-hint.err .hint-ok { display: none; }
+  .newep-hint.err .err-msg { display: inline; }
+  .newep-preview { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+                   color: var(--dim); background: #061b20; border: 1px solid var(--border);
+                   border-radius: 5px; padding: 10px 12px; line-height: 1.8; }
+  .newep-preview .path { color: var(--text); }
+  .newep-preview .arrow { color: var(--gold); margin-right: 4px; }
+  .newep-actions { display: flex; justify-content: flex-end; gap: 10px;
+                   margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+  #newep-create[aria-busy="true"] { opacity: 0.6; cursor: wait; }
+  .newep-done-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.6px;
+                      color: var(--green); margin-bottom: 7px; display: block; font-weight: 700; }
+  .newep-copy-row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 7px; }
+  .newep-copy-row .path-box { flex: 1; font-family: ui-monospace, Menlo, monospace;
+                              font-size: 11.5px; color: var(--text); background: #061b20;
+                              border: 1px solid var(--border); border-radius: 5px;
+                              padding: 8px 10px; overflow: hidden; text-overflow: ellipsis;
+                              white-space: nowrap; }
+  .newep-copy-row .copy-btn { background: var(--panel-2); color: var(--dim);
+                              border: 1px solid var(--border); border-radius: 5px;
+                              padding: 0 12px; cursor: pointer; font: inherit; font-size: 11px;
+                              text-transform: uppercase; letter-spacing: 1px;
+                              transition: all 120ms; }
+  .newep-copy-row .copy-btn:hover { color: var(--gold); border-color: var(--gold); }
+  .newep-copy-row .copy-btn.ok { color: var(--green); border-color: var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <img src="/static/logo.svg" alt="" onerror="this.style.display='none'">
+  <div>
+    <h1>cosmosStudio</h1>
+    <div class="sub">animated vertical shorts · channel control</div>
+  </div>
+</header>
+<main>
+  <aside>
+    <h2>Channels</h2>
+    <div id="channels"></div>
+  </aside>
+  <section>
+    <div class="row">
+      <div>
+        <h2 id="ch-title" style="margin:0 0 4px; font-size:22px; font-weight:700;">—</h2>
+        <div id="ch-meta" style="color:var(--dim); font-size:13px;"></div>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn secondary" id="new-btn">➕ New episode</button>
+    </div>
+    <div id="svgs-row" class="svgs"></div>
+
+    <h3 style="margin:16px 0 10px; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:1px;">Episodes</h3>
+    <div class="grid" id="episodes"></div>
+
+    <div class="runs">
+      <h3>In-progress runs</h3>
+      <div id="runs"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="player">
+  <button class="close" onclick="document.getElementById('player').close()">✕</button>
+  <h3 id="player-title" style="margin:0 0 12px;">—</h3>
+  <video id="player-video" controls autoplay style="width:360px; aspect-ratio:9/16; background:#000;"></video>
+</dialog>
+
+<dialog id="new-ep" aria-labelledby="newep-title">
+  <button class="close" id="newep-close" type="button">✕</button>
+  <div class="newep-eyebrow">Scaffold</div>
+  <h3 id="newep-title" class="newep-title">New episode</h3>
+  <div class="newep-rule"><span></span></div>
+
+  <form id="newep-form" method="dialog" novalidate>
+    <div class="newep-field">
+      <label class="newep-label">Channel</label>
+      <span class="chip newep-chan" id="newep-channel">—</span>
+    </div>
+
+    <div class="newep-field">
+      <label class="newep-label" for="newep-input">Episode id</label>
+      <div class="newep-input-wrap">
+        <input id="newep-input" placeholder="bg-01-04" autocomplete="off"
+               spellcheck="false" autocapitalize="off">
+        <span class="newep-dot" id="newep-dot"></span>
+      </div>
+      <div class="newep-hint" id="newep-hint">
+        <span class="hint-ok">lowercase, digits and hyphens — e.g. <code>bg-01-04</code></span>
+        <span class="err-msg">use lowercase letters, digits and hyphens only · min 3 chars</span>
+      </div>
+    </div>
+
+    <div class="newep-field">
+      <label class="newep-label">Will scaffold</label>
+      <div class="newep-preview">
+        <div><span class="arrow">›</span><span class="path" id="newep-p1">—</span></div>
+        <div><span class="arrow">›</span><span class="path" id="newep-p2">—</span></div>
+      </div>
+    </div>
+
+    <div class="newep-actions">
+      <button class="btn secondary" type="button" id="newep-cancel">Cancel</button>
+      <button class="btn" type="submit" id="newep-create" disabled>Create episode</button>
+    </div>
+  </form>
+
+  <div id="newep-success" style="display:none">
+    <div class="newep-field">
+      <span class="newep-done-label">✓ Scaffolded — edit these in your editor</span>
+      <div class="newep-copy-row">
+        <div class="path-box" id="newep-s1">—</div>
+        <button type="button" class="copy-btn" data-target="newep-s1">Copy</button>
+      </div>
+      <div class="newep-copy-row">
+        <div class="path-box" id="newep-s2">—</div>
+        <button type="button" class="copy-btn" data-target="newep-s2">Copy</button>
+      </div>
+    </div>
+    <div class="newep-hint">
+      <code>authored.yaml</code> is the <b>script</b> (topic, hook, beats, payoff).
+      <code>recipe.json</code> is the <b>scene plan</b> (titles, dialogue, outro).
+      Once both are edited, click <b>Render</b> on the new card.
+    </div>
+    <div class="newep-actions">
+      <button class="btn" type="button" id="newep-done">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+let active = null;
+let lastEpisodesJson = '';
+let lastRunsJson = '';
+
+async function j(url, opts = {}) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(`${url}: ${r.status} ${await r.text()}`);
+  return r.json();
+}
+
+async function loadChannels() {
+  const chs = await j('/api/channels');
+  const el = $('#channels');
+  el.innerHTML = '';
+  if (!chs.length) {
+    el.innerHTML = '<div style="padding:14px 24px;color:var(--dim);font-size:13px;">No channels — create <code>config/channels/&lt;name&gt;.yaml</code></div>';
+    return;
+  }
+  for (const ch of chs) {
+    const d = document.createElement('div');
+    d.className = 'ch' + (active === ch.name ? ' active' : '');
+    d.innerHTML = `<div class="n">${ch.name}</div><div class="m">${ch.done_count}/${ch.episode_count} rendered · ${ch.svg_count} SVGs</div>`;
+    d.onclick = () => selectChannel(ch.name);
+    el.appendChild(d);
+  }
+  if (!active && chs.length) selectChannel(chs[0].name);
+}
+
+async function selectChannel(name) {
+  active = name;
+  lastEpisodesJson = '';
+  $('#ch-title').textContent = name;
+  for (const el of document.querySelectorAll('.ch')) {
+    el.classList.toggle('active', el.querySelector('.n').textContent === name);
+  }
+  const chs = await j('/api/channels');
+  const ch = chs.find(c => c.name === name);
+  $('#ch-meta').textContent = ch ? `${ch.niche || ''} · ${ch.svg_count} SVGs · ${ch.done_count}/${ch.episode_count} rendered` : '';
+  const svgs = await j(`/api/channels/${name}/svgs`);
+  $('#svgs-row').innerHTML = svgs.slice(0, 40).map(s => `<span>${s}</span>`).join('') +
+    (svgs.length > 40 ? `<span>+ ${svgs.length - 40} more</span>` : '');
+  loadEpisodes();
+}
+
+async function loadEpisodes() {
+  if (!active) return;
+  const eps = await j(`/api/channels/${active}/episodes`);
+  const sig = JSON.stringify(eps);
+  if (sig === lastEpisodesJson) return;
+  lastEpisodesJson = sig;
+  const el = $('#episodes');
+  if (!eps.length) {
+    el.innerHTML = '<div style="color:var(--dim);">No episodes yet. Enter an ID above and click "New episode".</div>';
+    return;
+  }
+  el.innerHTML = eps.map(e => `
+    <div class="card">
+      ${e.done
+        ? `<video src="/files/${active}/${e.id}/remotion.mp4" preload="metadata" onclick="playEp('${e.id}')"></video>`
+        : `<div class="thumb">
+            <div>${e.has_authored ? (e.has_recipe ? (e.has_voice ? 'ready to render' : 'needs render') : 'needs recipe') : 'empty'}</div>
+          </div>`}
+      <div class="meta">
+        <div class="id">
+          <span>${e.id}</span>
+          ${e.done ? '<span class="chip done">done</span>' : ''}
+        </div>
+        <div class="flags">
+          <span class="${e.has_authored ? 'on' : 'off'}">authored</span>
+          <span class="${e.has_recipe ? 'on' : 'off'}">recipe</span>
+          <span class="${e.has_voice ? 'on' : 'off'}">voice</span>
+          <span class="${e.done ? 'on' : 'off'}">mp4</span>
+        </div>
+        <div class="act">
+          <button class="btn" ${(!e.has_authored || !e.has_recipe) ? 'disabled title="needs authored.yaml + recipe.json"' : ''}
+                  onclick="render('${e.id}')">
+            ${e.done ? 'Re-render' : 'Render'}
+          </button>
+          ${e.done ? `<button class="btn secondary" onclick="playEp('${e.id}')">▶ Play</button>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function playEp(id) {
+  const v = $('#player-video');
+  v.src = `/files/${active}/${id}/remotion.mp4`;
+  $('#player-title').textContent = id;
+  $('#player').showModal();
+}
+
+async function render(id) {
+  try {
+    await j('/api/render', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ episode_id: id }),
+    });
+    loadRuns();
+  } catch (e) { alert('render failed: ' + e.message); }
+}
+
+async function loadRuns() {
+  const runs = await j('/api/runs');
+  const sig = JSON.stringify(runs);
+  if (sig === lastRunsJson) return;
+  lastRunsJson = sig;
+  $('#runs').innerHTML = runs.length
+    ? runs.map(r => `
+      <div class="run">
+        <div class="head">
+          <b>${r.episode_id}</b>
+          <span class="chip ${r.status === 'running' ? 'live' : 'done'}">${r.status}</span>
+        </div>
+        <div class="tail">${(r.log_tail || '').replace(/</g, '&lt;').slice(-2000)}</div>
+      </div>`).join('')
+    : '<div style="color:var(--dim);font-size:13px;">No active runs.</div>';
+}
+
+// --- new-episode dialog ---
+const NEWEP_RE = /^[a-z0-9][a-z0-9-]*[a-z0-9]$/;
+const newEp = {
+  dlg:    $('#new-ep'),
+  input:  $('#newep-input'),
+  dot:    $('#newep-dot'),
+  hint:   $('#newep-hint'),
+  create: $('#newep-create'),
+  p1:     $('#newep-p1'),
+  p2:     $('#newep-p2'),
+  chan:   $('#newep-channel'),
+  form:   $('#newep-form'),
+};
+
+function renderNewEpPreview(id) {
+  const ch = active || '—';
+  const slug = id || '<episode-id>';
+  newEp.p1.textContent = `content/${ch}/${slug}/authored.yaml`;
+  newEp.p2.textContent = `remotion/public/recipes/${slug}.json`;
+}
+
+function validateNewEp() {
+  const raw = newEp.input.value.trim();
+  const empty = raw.length === 0;
+  const valid = !empty && raw.length >= 3 && NEWEP_RE.test(raw);
+  newEp.dot.classList.toggle('ok',  valid);
+  newEp.dot.classList.toggle('err', !empty && !valid);
+  newEp.input.classList.toggle('err', !empty && !valid);
+  newEp.hint.classList.toggle('err', !empty && !valid);
+  newEp.create.disabled = !valid;
+  renderNewEpPreview(valid ? raw : '');
+  return valid ? raw : null;
+}
+
+function openNewEp() {
+  if (!active) { alert('Select a channel first.'); return; }
+  newEp.chan.textContent = active;
+  newEp.input.value = '';
+  newEp.form.style.display = '';
+  $('#newep-success').style.display = 'none';
+  validateNewEp();
+  newEp.dlg.showModal();
+  setTimeout(() => newEp.input.focus(), 30);
+}
+
+function showNewEpSuccess(id) {
+  $('#newep-s1').textContent = `content/${active}/${id}/authored.yaml`;
+  $('#newep-s2').textContent = `remotion/public/recipes/${id}.json`;
+  newEp.form.style.display = 'none';
+  $('#newep-success').style.display = 'block';
+}
+
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.onclick = async () => {
+    const text = document.getElementById(btn.dataset.target).textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied';
+      btn.classList.add('ok');
+      setTimeout(() => { btn.textContent = prev; btn.classList.remove('ok'); }, 1200);
+    } catch { /* clipboard denied — path is visible, user can select manually */ }
+  };
+});
+
+$('#newep-done').onclick = () => newEp.dlg.close();
+
+newEp.input.addEventListener('input', validateNewEp);
+$('#newep-cancel').onclick = () => newEp.dlg.close();
+$('#newep-close').onclick  = () => newEp.dlg.close();
+
+newEp.form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = validateNewEp();
+  if (!id) return;
+  newEp.create.setAttribute('aria-busy', 'true');
+  newEp.create.textContent = 'Creating…';
+  try {
+    await j('/api/new', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ episode_id: id }),
+    });
+    showNewEpSuccess(id);
+    loadEpisodes();
+  } catch (err) {
+    alert('Failed to scaffold: ' + err.message);
+  } finally {
+    newEp.create.removeAttribute('aria-busy');
+    newEp.create.textContent = 'Create episode';
+  }
+});
+
+$('#new-btn').onclick = openNewEp;
+
+loadChannels();
+setInterval(() => { loadRuns(); if (active) loadEpisodes(); }, 3000);
+</script>
+</body>
+</html>
