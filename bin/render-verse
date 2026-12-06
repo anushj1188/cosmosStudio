@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# bin/render-verse VERSE_ID
+#
+# One-command pipeline for a new verse. Expects two hand-authored files:
+#   content/gita/<VERSE_ID>/authored.yaml           (script, facts, metadata)
+#   remotion/public/recipes/<VERSE_ID>.json      (scene picks + props)
+#
+# Does everything else:
+#   1. F5-TTS synthesizes voice.wav from authored.yaml (channel lexicon applied)
+#   2. Whisper gives word-level timings.json
+#   3. Copies voice + timings into remotion/public/<VERSE_ID>/
+#   4. Patches Root.tsx to include this verse (idempotent)
+#   5. Renders via Remotion
+#   6. ffmpeg -movflags +faststart remux → content/gita/<VERSE_ID>/remotion.mp4
+#
+# Usage:
+#   bin/render-verse bg-01-03
+set -euo pipefail
+
+if [ $# -ne 1 ]; then
+  echo "usage: bin/render-verse <VERSE_ID>  (e.g. bg-01-03)" >&2
+  exit 2
+fi
+VERSE_ID="$1"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+JOB="$REPO/content/gita/$VERSE_ID"
+RP="$REPO/remotion"
+PUBLIC="$RP/public/$VERSE_ID"
+RECIPE="$RP/public/recipes/$VERSE_ID.json"
+# Composition id: "Bg" + chapter + verse (zero-padded), e.g. bg-01-03 → Bg0103
+COMP_ID="Bg$(echo "$VERSE_ID" | sed 's/^bg-//; s/-//g')"
+
+if [ ! -f "$JOB/authored.yaml" ]; then
+  echo "❌ missing: $JOB/authored.yaml" >&2
+  echo "   write the verse script first (see docs/content.md)" >&2
+  exit 1
+fi
+if [ ! -f "$RECIPE" ]; then
+  echo "❌ missing: $RECIPE" >&2
+  echo "   write the recipe first (see remotion/public/recipes/bg-01-01.json for shape)" >&2
+  exit 1
+fi
+
+echo "[1/6] voice regen (F5-TTS + Whisper) …"
+FORGE_RAQM_REEXEC=1 PYTHONHASHSEED=0 \
+  "$REPO/.venv/bin/python" "$REPO/bin/regen-voice.py" "$VERSE_ID"
+
+echo "[2/6] copy voice + timings → remotion public …"
+mkdir -p "$PUBLIC"
+cp "$JOB/voice.wav"    "$PUBLIC/voice.wav"
+cp "$JOB/timings.json" "$PUBLIC/timings.json"
+
+echo "[3/6] patch Root.tsx (idempotent) …"
+ROOT="$RP/src/Root.tsx"
+if ! grep -q "recipes/$VERSE_ID\.json" "$ROOT"; then
+  python3 - <<PY
+from pathlib import Path
+import re
+p = Path("$ROOT"); s = p.read_text()
+vid = "$VERSE_ID"; comp = "$COMP_ID"
+# key short name: Bg0103 → "0103"
+suffix = comp.replace("Bg", "")
+imp = (
+    f'import recipe{suffix}  from "../public/recipes/{vid}.json";\n'
+    f'import timings{suffix} from "../public/{vid}/timings.json";\n'
+)
+# Insert imports after the last existing recipe import.
+s = re.sub(
+    r'((?:import recipe\d+\s+from "../public/recipes/[^"]+";\s*\nimport timings\d+ from "../public/[^"]+/timings\.json";\s*\n)+)',
+    lambda m: m.group(1) + imp, s, count=1,
+)
+# Insert verse entry inside the verses[] array (before the closing `];`).
+entry = f'  {{ id: "{comp}", recipe: recipe{suffix} as unknown as Recipe, timings: timings{suffix}, audio: "{vid}/voice.wav" }},\n'
+s = re.sub(r'(const verses: Entry\[\] = \[\n(?:[^\]]|\n)*?)(\n\];)', lambda m: m.group(1) + "\n" + entry + m.group(2), s)
+p.write_text(s)
+print(f"patched: added {comp}")
+PY
+else
+  echo "    (already registered)"
+fi
+
+echo "[4/6] render Remotion → $RP/out/$VERSE_ID.mp4 …"
+( cd "$RP" && npx remotion render src/index.tsx "$COMP_ID" "out/$VERSE_ID.mp4" --concurrency=4 )
+
+echo "[5/6] faststart remux → $JOB/remotion.mp4 …"
+ffmpeg -y -hide_banner -loglevel error \
+  -i "$RP/out/$VERSE_ID.mp4" -c copy -movflags +faststart "$JOB/remotion.mp4"
+
+echo "[6/6] done"
+ffprobe -v error -show_entries format=duration:stream=width,height,codec_name \
+  -of default=noprint_wrappers=1 "$JOB/remotion.mp4"
+echo ""
+echo "✅ $JOB/remotion.mp4"
