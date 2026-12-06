@@ -1,0 +1,55 @@
+# Which adapter serves each capability. `free` is always used in --dry-run and as the
+# budget-guard fallback. `paid` entries stay `null` until the owner approves a vendor:
+# before an adapter is written, check the vendor's CURRENT docs + pricing and record
+# `version`, `cost_per_unit` and `unit` here.
+#
+# Secrets are referenced by env-var NAME only. Never put keys in this file.
+
+llm:
+  free: {adapter: mock}        # --dry-run + e2e tests only
+  paid:
+    adapter: ollama            # local via `ollama serve`; `ollama pull qwen2.5:14b` first
+    model: qwen2.5:14b
+    host: http://localhost:11434
+    timeout: 300               # qwen2.5:14b on Apple Silicon can take 30-90s per call
+    temperature: 0.7
+    num_ctx: 8192
+    cost_per_unit: 0           # local inference; budget guard never blocks
+    unit: token
+  # Alternative: Claude — PENDING owner approval + current Anthropic pricing
+  #   adapter: claude
+  #   model: claude-opus-4-7
+  #   api_key_env: ANTHROPIC_API_KEY
+
+video:
+  free:
+    adapter: freeze            # static-image mp4; real motion is produced by an external tool (hyperframes)
+  paid: null                   # PENDING owner approval (e.g. Seedance / Runway for hero shots)
+
+tts:
+  free:
+    adapter: f5_tts                                      # zero-shot clone from a reference clip (CC-BY-NC weights)
+    sample: content/tts_auditions/ref_shubh_12s.wav      # 10-15 s clean mono reference
+    device: mps                                          # Apple Silicon; "cpu" if Metal unavailable
+    cost_per_unit: 0
+  paid: null                                             # ElevenLabs / Azure Neural HD — PENDING owner approval
+
+stt:
+  free:
+    adapter: whisper_local     # faster-whisper 1.2.1 (MIT), CPU int8; model auto-downloads to ~/.cache/huggingface
+    model: small.en            # ~480 MB; base.en (~145 MB) is faster but less precise
+    compute_type: int8
+    min_match: 0.70            # fail the voice stage if TTS audio drifts from the script
+                               # (0.80 for F5-TTS on plain English;
+                               # 0.70 when script is Sanskrit-heavy — Whisper mis-transcribes names)
+  paid: null
+
+music:
+  free:
+    adapter: library           # assets/music/<mood>/*.wav|mp3; synth pad generated if empty
+    dir: assets/music
+  paid: null
+
+upload:
+  free: {adapter: export_only}
+  paid: null                   # youtube_v3 / instagram_graph in build step 5
