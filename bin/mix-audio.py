@@ -16,6 +16,7 @@ Usage:  python bin/mix-audio.py <VERSE_ID>
    "kind": "heartbeat", "db": -10}]` places an effect on a spoken phrase.
 
 Writes content/gita/<VERSE_ID>/mix.wav (+ mix.json report)."""
+
 from __future__ import annotations
 
 import json
@@ -40,7 +41,9 @@ def norm(w: str) -> str:
 def find(words: list[dict], cue: str, pos: int = 0) -> int | None:
     toks = [norm(w["word"]) for w in words]
     want = [norm(w) for w in cue.split()]
-    return next((i for i in range(pos, len(toks) - len(want) + 1) if toks[i:i + len(want)] == want), None)
+    return next(
+        (i for i in range(pos, len(toks) - len(want) + 1) if toks[i : i + len(want)] == want), None
+    )
 
 
 def resolve_cues(recipe: dict, words: list[dict], duration: float) -> bool:
@@ -52,7 +55,10 @@ def resolve_cues(recipe: dict, words: list[dict], duration: float) -> bool:
         if not cue:
             continue
         want = [norm(w) for w in cue.split()]
-        hit = next((i for i in range(pos, len(toks) - len(want) + 1) if toks[i:i + len(want)] == want), None)
+        hit = next(
+            (i for i in range(pos, len(toks) - len(want) + 1) if toks[i : i + len(want)] == want),
+            None,
+        )
         if hit is None:
             sys.exit(f"    cue not found after word {pos}: scene {k} ({sc['type']}) {cue!r}")
         pos = hit + len(want)
@@ -95,11 +101,16 @@ def main() -> None:
             recipe["recitation"], changed = rec_info, True
     if changed:
         recipe_path.write_text(json.dumps(recipe, indent=2, ensure_ascii=False) + "\n")
-        print("    [cues] scene times updated: " +
-              ", ".join(f"{s['type']} {s['from']:.1f}" for s in recipe["scenes"]))
+        print(
+            "    [cues] scene times updated: "
+            + ", ".join(f"{s['type']} {s['from']:.1f}" for s in recipe["scenes"])
+        )
     last = recipe["scenes"][-1]["to"]
     if last < timings["duration"]:
-        print(f"    [cues] WARN: scenes end at {last:.1f}s but the voice runs {timings['duration']:.1f}s")
+        print(
+            f"    [cues] WARN: scenes end at {last:.1f}s "
+            f"but the voice runs {timings['duration']:.1f}s"
+        )
 
     sec = round(timings["duration"] + TAIL, 3)
     sfx_map = ch.get("sfx") or {}
@@ -107,33 +118,73 @@ def main() -> None:
     for k, sc in enumerate(recipe["scenes"]):
         kind = sc["sfx"] if "sfx" in sc else sfx_map.get(sc["type"])
         if kind:
-            cues.append((sc["from"] + (0.05 if k == 0 else 0.0), kind, float(a.get("sfx_db", {}).get(kind, -6))))
+            cues.append(
+                (
+                    sc["from"] + (0.05 if k == 0 else 0.0),
+                    kind,
+                    float(a.get("sfx_db", {}).get(kind, -6)),
+                )
+            )
         if k and a.get("whoosh_on_cut", True):
-            cues.append((sc["from"] - 0.35, "whoosh", float(a.get("sfx_db", {}).get("whoosh", -16))))
+            cues.append(
+                (sc["from"] - 0.35, "whoosh", float(a.get("sfx_db", {}).get("whoosh", -16)))
+            )
 
     for c in recipe.get("sfx_cues", []):
         i = find(timings["words"], c["cue"])
         if i is None:
             sys.exit(f"    sfx cue not found: {c['cue']!r}")
-        cues.append((timings["words"][i]["start"] + float(c.get("offset", -0.2)), c["kind"], float(c.get("db", -10))))
+        cues.append(
+            (
+                timings["words"][i]["start"] + float(c.get("offset", -0.2)),
+                c["kind"],
+                float(c.get("db", -10)),
+            )
+        )
 
-    bed = audio_fx.music_bed(REPO / "assets/music", ch.get("music_mood", "devotional"), sec, job / "music.wav")
+    bed = audio_fx.music_bed(
+        REPO / "assets/music", ch.get("music_mood", "devotional"), sec, job / "music.wav"
+    )
     moves = a.get("music_moves") or {"drop": -18, "low": -6, "swell": 4}
-    spans = [(sc["from"], sc["to"], float(moves[sc["music"]])) for sc in recipe["scenes"] if sc.get("music")]
+    spans = [
+        (sc["from"], sc["to"], float(moves[sc["music"]]))
+        for sc in recipe["scenes"]
+        if sc.get("music")
+    ]
     if spans:
         audio_fx.music_envelope(bed, spans)
     fx = audio_fx.sfx_track(cues, sec, job / "sfx.wav")
     rec = parts.get("recitation")
     voice_lufs = audio_fx.loudness(job / "voice.wav")["integrated"]
-    music_db = round(voice_lufs + float(a["music_under_voice_db"]) - audio_fx.loudness(bed)["integrated"], 2)
-    got = audio_fx.mix(job / "voice.wav", bed, fx, job / "mix.wav", sec=sec,
-                       music_db=music_db, sfx_db=float(a.get("sfx_master_db", -8)),
-                       reverb_spans=[tuple(rec)] if rec else [],
-                       lufs=float(a["target_lufs"]), tp=float(a["true_peak_db"]))
-    report = {"seconds": sec, "sfx": [{"t": round(t, 2), "kind": k, "db": d} for t, k, d in cues],
-              "music": bed.name, "music_moves": spans, "music_gain_db": music_db, "recitation_reverb": rec, "measured": got}
+    music_db = round(
+        voice_lufs + float(a["music_under_voice_db"]) - audio_fx.loudness(bed)["integrated"], 2
+    )
+    got = audio_fx.mix(
+        job / "voice.wav",
+        bed,
+        fx,
+        job / "mix.wav",
+        sec=sec,
+        music_db=music_db,
+        sfx_db=float(a.get("sfx_master_db", -8)),
+        reverb_spans=[tuple(rec)] if rec else [],
+        lufs=float(a["target_lufs"]),
+        tp=float(a["true_peak_db"]),
+    )
+    report = {
+        "seconds": sec,
+        "sfx": [{"t": round(t, 2), "kind": k, "db": d} for t, k, d in cues],
+        "music": bed.name,
+        "music_moves": spans,
+        "music_gain_db": music_db,
+        "recitation_reverb": rec,
+        "measured": got,
+    }
     (job / "mix.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(f"    [mix] {len(cues)} sfx, {got['integrated']:.1f} LUFS, TP {got['true_peak']:.1f} dBFS → {job / 'mix.wav'}")
+    print(
+        f"    [mix] {len(cues)} sfx, {got['integrated']:.1f} LUFS, "
+        f"TP {got['true_peak']:.1f} dBFS → {job / 'mix.wav'}"
+    )
 
 
 if __name__ == "__main__":

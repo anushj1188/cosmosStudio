@@ -106,7 +106,8 @@ def split_passages(sents: list[list], max_words: int) -> list[list]:
                 cost[j], back[j] = c, i
     cuts, j = [], n
     while j:
-        cuts.append((back[j], j)); j = back[j]
+        cuts.append((back[j], j))
+        j = back[j]
     return [sents[a:b] for a, b in reversed(cuts)]
 
 

@@ -70,8 +70,10 @@ class KokoroTTS:
         """English phonemizer for ordinary words; the channel's IPA lexicon for names it gets
         wrong (Kurukshetra, Sanjaya...). Possessive 's adds /z/; punctuation is kept."""
         out, plain = [], []
-        flush = lambda: (out.append(self._engine().tokenizer.phonemize(" ".join(plain), self.lang)), plain.clear()) \
-            if plain else None
+        def flush() -> None:
+            if plain:
+                out.append(self._engine().tokenizer.phonemize(" ".join(plain), self.lang))
+                plain.clear()
         for tok in text.split():
             m = re.match(r"^(\W*)([\w-]+?)(['’]s)?(\W*)$", tok)
             if m and m.group(2).lower() in self.ipa:
