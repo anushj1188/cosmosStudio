@@ -1,37 +1,59 @@
 import { useCurrentFrame, useVideoConfig } from "remotion";
 
 type Word = { word: string; start: number; end: number };
+type Phrase = { words: Word[]; first: number; start: number; end: number; sanskrit: boolean };
 
-const KEYWORDS_HOT = new Set([
-  "confession",
-  "my",
-  "sons",
-  "line",
-  "dharma",
-  "dharma,",
-  "nephews,",
-]);
-const KEYWORDS_COOL = new Set([
-  "pandu",
-  "pandu.",
-  "pāṇḍu",
-  "paandu",
-  "kurukshetra.",
-  "kurukshetra",
-]);
+// Fallback highlight words (used when the recipe has no caption_keywords).
+const DEFAULT_HOT = ["confession", "sons", "dharma"];
+const DEFAULT_COOL = ["pandu", "kurukshetra"];
 
-export const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
+const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+// Phrase-by-phrase captions: a phrase ends at punctuation (once it has 3+ words), at 6 words,
+// at a pause in the voice, or where the chanted verse hands over to the narration. Between
+// phrases (pauses) the caption box is hidden, so silences read as silences.
+function phrases(words: Word[], recitationEnd: number): Phrase[] {
+  const out: Phrase[] = [];
+  let cur: Word[] = [];
+  let first = 0;
+  const flush = () => {
+    if (cur.length) {
+      out.push({ words: cur, first, start: cur[0].start, end: cur[cur.length - 1].end,
+                 sanskrit: cur[0].start < recitationEnd });
+    }
+    cur = [];
+  };
+  words.forEach((w, i) => {
+    const prev = words[i - 1];
+    if (cur.length && prev) {
+      const gap = w.start - prev.end;
+      const sk = prev.start < recitationEnd;
+      const crosses = sk !== (w.start < recitationEnd);
+      const punct = /[.?!,;:]$/.test(prev.word) && cur.length >= 3;
+      const strong = /[.?!]$/.test(prev.word);
+      if (crosses || cur.length >= 6 || gap > (sk ? 0.2 : 0.45) || punct || strong) flush();
+    }
+    if (!cur.length) first = i;
+    cur.push(w);
+  });
+  flush();
+  return out;
+}
+
+export const Captions: React.FC<{
+  words: Word[];
+  recitationEnd?: number;
+  keywords?: { hot?: string[]; cool?: string[] };
+}> = ({ words, recitationEnd = 0, keywords }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
+  const hotSet = new Set((keywords?.hot ?? DEFAULT_HOT).map(norm));
+  const coolSet = new Set((keywords?.cool ?? DEFAULT_COOL).map(norm));
 
-  // active phrase window: ~6 words around current time.
-  const activeIdx = findActive(words, t);
-  if (activeIdx < 0) return null;
-
-  const WIN = 6;
-  const start = Math.max(0, activeIdx - Math.floor(WIN / 2));
-  const window = words.slice(start, start + WIN);
+  const ph = phrases(words, recitationEnd).find((p) => t >= p.start - 0.12 && t < p.end + 0.3);
+  if (!ph) return null;
+  const appear = Math.min(1, (t - (ph.start - 0.12)) / 0.12);
 
   return (
     <div
@@ -46,21 +68,26 @@ export const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
         textAlign: "center",
         fontFamily: "Georgia, serif",
         fontWeight: 700,
-        fontSize: 30,
+        fontStyle: ph.sanskrit ? "italic" : "normal",
+        fontSize: ph.sanskrit ? 32 : 30,
         lineHeight: 1.25,
         color: "#f5ecd4",
         boxShadow: "0 4px 24px rgba(0,0,0,.6)",
-        border: "1px solid rgba(255,213,74,.15)",
+        border: `1px solid ${ph.sanskrit ? "rgba(242,140,40,.45)" : "rgba(255,213,74,.15)"}`,
+        opacity: appear,
+        transform: `translateY(${(1 - appear) * 8}px)`,
       }}
     >
-      {window.map((w, i) => {
+      {ph.words.map((w, i) => {
         const active = t >= w.start && t < w.end + 0.15;
         const already = t >= w.end;
         const upcoming = t < w.start;
-        const lower = w.word.toLowerCase();
-        const hot = KEYWORDS_HOT.has(lower);
-        const cool = KEYWORDS_COOL.has(lower);
-        const color = hot
+        const key = norm(w.word);
+        const hot = !ph.sanskrit && hotSet.has(key);
+        const cool = !ph.sanskrit && coolSet.has(key);
+        const color = ph.sanskrit
+          ? active || already ? "#f28c28" : "rgba(242,140,40,0.45)"
+          : hot
           ? "#ffd54a"
           : cool
           ? "#9ac8ff"
@@ -70,23 +97,21 @@ export const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
           ? "rgba(245,236,212,0.45)"
           : "#ffffff";
         const glow = active
-          ? hot
-            ? "0 0 14px rgba(255,213,74,.7)"
+          ? hot || ph.sanskrit
+            ? "0 0 14px rgba(255,190,74,.7)"
             : cool
             ? "0 0 14px rgba(154,200,255,.6)"
             : "0 0 10px rgba(255,255,255,.4)"
           : "none";
-        const scale = active ? 1.08 : 1;
         return (
           <span
-            key={start + i}
+            key={ph.first + i}
             style={{
               display: "inline-block",
-              margin: "0 6px",
+              margin: ph.sanskrit ? "0 12px" : "0 6px",
               color,
               textShadow: glow,
-              transform: `scale(${scale})`,
-              transition: "transform 80ms ease-out",
+              transform: `scale(${active ? 1.08 : 1})`,
             }}
           >
             {w.word}
@@ -96,11 +121,3 @@ export const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
     </div>
   );
 };
-
-function findActive(words: Word[], t: number): number {
-  for (let i = 0; i < words.length; i++) {
-    if (t >= words[i].start && t < words[i].end + 0.25) return i;
-    if (t < words[i].start) return i; // upcoming
-  }
-  return words.length - 1;
-}

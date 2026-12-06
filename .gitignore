@@ -4,6 +4,9 @@
 .idea/
 .DS_Store
 
+# models + run logs
+data/
+
 # python
 __pycache__/
 *.pyc

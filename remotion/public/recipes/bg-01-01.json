@@ -7,92 +7,214 @@
     {
       "type": "title",
       "from": 0.0,
-      "to": 3.6,
+      "to": 9.18,
       "props": {
         "book_chip": "BHAGAVAD GITA · 1.1",
         "deva": [
-          "धर्मक्षेत्रे",
-          "कुरुक्षेत्रे समवेता युयुत्सवः",
+          "धर्मक्षेत्रे कुरुक्षेत्रे",
+          "समवेता युयुत्सवः ।",
           "मामकाः पाण्डवाश्चैव",
           "किमकुर्वत सञ्जय ॥१॥"
         ],
-        "latin": "Bhagavad Gita 1.1"
+        "latin": "Bhagavad Gita 1.1 · the verse, chanted"
       }
     },
     {
       "type": "hook",
-      "from": 3.6,
-      "to": 8.2,
+      "cue": "The Gitas first verse",
+      "from": 9.18,
+      "to": 13.99,
       "props": {
         "eyebrow": "HIDDEN IN",
         "headline": "ONE WORD",
-        "chip": "A HIDDEN CONFESSION"
+        "chip": "A FATHER'S CONFESSION"
       }
     },
     {
       "type": "two_armies",
-      "from": 8.2,
-      "to": 13.6,
+      "cue": "Two armies of",
+      "from": 13.99,
+      "to": 19.46,
       "props": {
         "left_army": "army_kaurava",
         "right_army": "army_pandava",
         "keyword": "KURUKSHETRA",
         "background": "bg_battlefield_dusk"
-      }
+      },
+      "music": "swell"
     },
     {
       "type": "dialogue",
-      "from": 13.6,
-      "to": 23.3,
+      "cue": "In a silent palace",
+      "from": 19.46,
+      "to": 29.13,
       "props": {
-        "left":  { "char": "dhritarashtra", "pose": "dhrit_listening", "label": "BLIND KING",   "chip_tint": "maroon" },
-        "right": { "char": "sanjaya",       "pose": "sanjaya_reporting","label": "DIVINE SIGHT","chip_tint": "cool", "icon": "👁" },
+        "left": {
+          "char": "dhritarashtra",
+          "pose": "dhrit_listening",
+          "label": "BLIND KING",
+          "chip_tint": "maroon"
+        },
+        "right": {
+          "char": "sanjaya",
+          "pose": "idle",
+          "label": "DIVINE SIGHT",
+          "chip_tint": "cool",
+          "icon": "👁"
+        },
         "background": "bg_palace"
-      }
+      },
+      "music": "low"
+    },
+    {
+      "type": "spotlight",
+      "cue": "His question is simple",
+      "from": 29.13,
+      "to": 37.0,
+      "props": {
+        "char": "dhritarashtra",
+        "pose": "dhrit_listening",
+        "background": "bg_palace",
+        "eyebrow": "HE ASKS SANJAYA",
+        "headline": "WHAT DID MY SONS AND PANDU'S SONS DO?",
+        "glow": "gold"
+      },
+      "music": "low"
     },
     {
       "type": "verse_plaque",
-      "from": 23.3,
-      "to": 34.0,
+      "cue": "Notice the words",
+      "from": 37.0,
+      "to": 40.68,
       "props": {
-        "deva": ["मामकाः", "पाण्डवाश्चैव"],
-        "latin": "my sons · the sons of Pandu",
-        "highlighted_words": ["मामकाः", "पाण्डवाश्चैव"],
-        "caption": "HE ASKS"
-      }
+        "deva": [
+          "मामकाः",
+          "पाण्डवाश्चैव"
+        ],
+        "latin": "māmakāḥ · “mine” — not “ours”",
+        "highlighted_words": [
+          "मामकाः · MY SONS",
+          "पाण्डवाः · PANDU'S SONS"
+        ],
+        "caption": "NOT OUR CHILDREN"
+      },
+      "music": "drop"
     },
     {
       "type": "emphasis",
-      "from": 34.0,
-      "to": 39.4,
+      "cue": "His sons And the sons",
+      "from": 40.68,
+      "to": 44.4,
       "props": {
-        "big_text": "MY SONS",
+        "big_text": "HIS SONS",
         "sub_text": "AND THE SONS OF PANDU",
         "halo_color": "hot"
-      }
+      },
+      "music": "swell"
     },
     {
       "type": "reflection",
-      "from": 39.4,
-      "to": 46.0,
+      "cue": "The Pandavas grew",
+      "from": 44.4,
+      "to": 50.78,
       "props": {
         "glyph_svg": "inverted_tree",
-        "left":  { "char": "dhritarashtra", "pose": "dhrit_grieving" },
-        "right": { "char": "sanjaya",       "pose": "idle" },
+        "left": {
+          "char": "dhritarashtra",
+          "pose": "dhrit_grieving"
+        },
+        "right": {
+          "char": "sanjaya",
+          "pose": "idle"
+        },
         "dividing_line": true
-      }
+      },
+      "music": "low"
+    },
+    {
+      "type": "spotlight",
+      "cue": "The war has",
+      "from": 50.78,
+      "to": 58.14,
+      "props": {
+        "char": "dhritarashtra",
+        "pose": "dhrit_grieving",
+        "background": "bg_palace",
+        "eyebrow": "THE WAR HAS NOT BEGUN",
+        "headline": "BUT HE HAS CHOSEN A SIDE",
+        "glow": "hot"
+      },
+      "music": "low",
+      "sfx": "bell_soft"
     },
     {
       "type": "outro",
-      "from": 46.0,
-      "to": 52.0,
+      "cue": "Where do we",
+      "from": 58.14,
+      "to": 64.26,
       "props": {
         "left_char": "krishna",
         "right_char": "arjuna",
         "halo_svg": "lotus",
-        "headline": "ONE WORD.",
-        "chips": ["700 VERSES BEGIN HERE", "BHAGAVAD GITA · CH 1"]
-      }
+        "headline": "WHERE DO WE DRAW THE LINE?",
+        "chips": [
+          "TELL ME IN THE COMMENTS",
+          "NEXT · VERSE 1.2"
+        ]
+      },
+      "music": "swell"
     }
-  ]
+  ],
+  "sfx_cues": [
+    {
+      "cue": "Two armies of",
+      "kind": "wind",
+      "db": -14,
+      "offset": 0.2
+    },
+    {
+      "cue": "His question is simple",
+      "kind": "heartbeat",
+      "db": -9
+    }
+  ],
+  "caption_keywords": {
+    "hot": [
+      "confession",
+      "sons",
+      "his",
+      "dharma",
+      "split",
+      "side",
+      "chosen"
+    ],
+    "cool": [
+      "kurukshetra",
+      "pandu",
+      "pandavas",
+      "dhritarashtra",
+      "sanjaya"
+    ]
+  },
+  "recitation": {
+    "end": 8.88,
+    "lines": [
+      [
+        0.3,
+        2.36
+      ],
+      [
+        2.66,
+        4.28
+      ],
+      [
+        4.83,
+        6.64
+      ],
+      [
+        6.94,
+        8.28
+      ]
+    ]
+  }
 }

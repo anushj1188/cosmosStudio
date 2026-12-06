@@ -84,6 +84,11 @@ class OutroScene(_SceneBase):
     props: dict[str, Any]  # left_char, right_char, headline, chips
 
 
+class SpotlightScene(_SceneBase):
+    type: Literal["spotlight"]
+    props: dict[str, Any]  # char, pose, background, eyebrow, headline, glow
+
+
 Scene = Union[
     TitleScene,
     HookScene,
@@ -93,6 +98,7 @@ Scene = Union[
     EmphasisScene,
     ReflectionScene,
     OutroScene,
+    SpotlightScene,
 ]
 
 

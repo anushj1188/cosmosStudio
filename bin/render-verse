@@ -6,8 +6,9 @@
 #   remotion/public/recipes/<VERSE_ID>.json      (scene picks + props)
 #
 # Does everything else:
-#   1. F5-TTS synthesizes voice.wav from authored.yaml (channel lexicon applied)
+#   1. TTS (Kokoro cast + Sanskrit recitation, or F5-TTS) synthesizes voice.wav
 #   2. Whisper gives word-level timings.json
+#   2b. mix-audio: scene cues -> recipe times; music bed + SFX + loudnorm -> mix.wav
 #   3. Copies voice + timings into remotion/public/<VERSE_ID>/
 #   4. Patches Root.tsx to include this verse (idempotent)
 #   5. Renders via Remotion
@@ -17,8 +18,11 @@
 #   bin/render-verse bg-01-03
 set -euo pipefail
 
+KEEP_VOICE=0
+if [ "${1:-}" = "--keep-voice" ]; then KEEP_VOICE=1; shift; fi
 if [ $# -ne 1 ]; then
-  echo "usage: bin/render-verse <VERSE_ID>  (e.g. bg-01-03)" >&2
+  echo "usage: bin/render-verse [--keep-voice] <VERSE_ID>  (e.g. bg-01-03)" >&2
+  echo "  --keep-voice  reuse the existing voice.wav + timings.json (re-mix and re-render only)" >&2
   exit 2
 fi
 VERSE_ID="$1"
@@ -41,13 +45,21 @@ if [ ! -f "$RECIPE" ]; then
   exit 1
 fi
 
-echo "[1/6] voice regen (F5-TTS + Whisper) …"
-FORGE_RAQM_REEXEC=1 PYTHONHASHSEED=0 \
-  "$REPO/.venv/bin/python" "$REPO/bin/regen-voice.py" "$VERSE_ID"
+if [ "$KEEP_VOICE" = 1 ]; then
+  echo "[1/6] voice kept (--keep-voice): $(shasum -a 256 "$JOB/voice.wav" | cut -c1-16)…"
+  [ -f "$JOB/voice.wav" ] && [ -f "$JOB/timings.json" ] || { echo "❌ no voice.wav/timings.json to keep" >&2; exit 1; }
+else
+  echo "[1/6] voice regen (TTS + Whisper) …"
+  FORGE_RAQM_REEXEC=1 PYTHONHASHSEED=0 \
+    "$REPO/.venv/bin/python" "$REPO/bin/regen-voice.py" "$VERSE_ID"
+fi
 
-echo "[2/6] copy voice + timings → remotion public …"
+echo "[1b/6] scene cues + music + sfx + loudness …"
+"$REPO/.venv/bin/python" "$REPO/bin/mix-audio.py" "$VERSE_ID"
+
+echo "[2/6] copy mix + timings → remotion public …"
 mkdir -p "$PUBLIC"
-cp "$JOB/voice.wav"    "$PUBLIC/voice.wav"
+cp "$JOB/mix.wav"      "$PUBLIC/voice.wav"   # the composition plays the finished mix
 cp "$JOB/timings.json" "$PUBLIC/timings.json"
 
 echo "[3/6] patch Root.tsx (idempotent) …"
@@ -79,8 +91,19 @@ else
   echo "    (already registered)"
 fi
 
-echo "[4/6] render Remotion → $RP/out/$VERSE_ID.mp4 …"
-( cd "$RP" && npx remotion render src/index.tsx "$COMP_ID" "out/$VERSE_ID.mp4" --concurrency=4 )
+# Root.tsx imports every registered verse's timings; give not-yet-voiced verses a placeholder
+# so a fresh clone (where public/bg-*/ is git-ignored) still bundles.
+grep -o 'public/bg-[0-9-]*/timings.json' "$ROOT" | sort -u | while read -r rel; do
+  f="$RP/$rel"
+  if [ ! -f "$f" ]; then
+    mkdir -p "$(dirname "$f")"
+    echo '{"source":"placeholder","duration":1,"words":[]}' > "$f"
+    echo "    placeholder timings for $(basename "$(dirname "$f")") (not voiced yet)"
+  fi
+done
+
+echo "[4/6] render Remotion → $RP/out/$VERSE_ID.mp4 (1080x1920) …"
+( cd "$RP" && npx remotion render src/index.tsx "$COMP_ID" "out/$VERSE_ID.mp4" --concurrency=4 --scale=1.5 )
 
 echo "[5/6] faststart remux → $JOB/remotion.mp4 …"
 ffmpeg -y -hide_banner -loglevel error \
