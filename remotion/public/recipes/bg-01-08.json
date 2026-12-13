@@ -7,7 +7,7 @@
     {
       "type": "hook",
       "from": 0.0,
-      "to": 4.29,
+      "to": 4.03,
       "props": {
         "eyebrow": "BHAGAVAD GITA · 1.8",
         "headline": "SIX NAMES IN ONE BREATH",
@@ -18,8 +18,8 @@
     {
       "type": "title",
       "cue": "bhavān",
-      "from": 4.29,
-      "to": 13.34,
+      "from": 4.03,
+      "to": 13.08,
       "props": {
         "book_chip": "BHAGAVAD GITA · 1.8",
         "deva": [
@@ -34,8 +34,6 @@
     {
       "type": "spotlight",
       "cue": "Now Duryodhana names",
-      "from": 13.69,
-      "to": 16.8,
       "props": {
         "char": "duryodhana",
         "pose": "idle",
@@ -44,25 +42,13 @@
         "headline": "COUNTS HIS OWN SIDE",
         "glow": "hot"
       },
-      "music": "low"
-    },
-    {
-      "type": "emphasis",
-      "cue": "One warrior at a time",
-      "from": 16.8,
-      "to": 21.87,
-      "props": {
-        "big_text": "ONE AT A TIME",
-        "sub_text": "LIKE A PRAYER TO HIMSELF",
-        "halo_color": "cool"
-      },
-      "music": "low"
+      "music": "low",
+      "from": 13.43,
+      "to": 21.27
     },
     {
       "type": "dialogue",
       "cue": "First, you, he says",
-      "from": 21.87,
-      "to": 26.3,
       "props": {
         "left": {
           "char": "duryodhana",
@@ -71,45 +57,76 @@
           "chip_tint": "maroon"
         },
         "right": {
-          "char": "bhishma",
+          "char": "drona",
           "pose": "idle",
-          "label": "GRANDSIRE BHISHMA",
+          "label": "TEACHER DRONA",
           "chip_tint": "cool"
         },
         "background": "bg_battlefield"
       },
-      "music": "low"
+      "music": "low",
+      "from": 21.27,
+      "to": 23.3
+    },
+    {
+      "type": "spotlight",
+      "cue": "Then Bheeshma",
+      "props": {
+        "char": "bhishma",
+        "pose": "idle",
+        "background": "bg_battlefield_dusk",
+        "eyebrow": "GRANDSIRE",
+        "headline": "BHEESHMA",
+        "glow": "cool"
+      },
+      "music": "low",
+      "from": 23.3,
+      "to": 24.35
+    },
+    {
+      "type": "spotlight",
+      "cue": "Then Karna",
+      "props": {
+        "char": "karna",
+        "pose": "idle",
+        "background": "bg_battlefield",
+        "eyebrow": "THE SUN'S SON",
+        "headline": "KARNA",
+        "glow": "hot"
+      },
+      "music": "swell",
+      "from": 24.35,
+      "to": 25.72
     },
     {
       "type": "two_armies",
       "cue": "Kripa, always victorious",
-      "from": 26.3,
-      "to": 32.29,
       "props": {
         "left_army": "army_kaurava",
         "right_army": "army_pandava",
         "keyword": "SIX ON HIS SIDE",
         "background": "bg_battlefield_dusk"
       },
-      "music": "swell"
+      "music": "swell",
+      "from": 25.72,
+      "to": 31.78,
+      "sfx": null
     },
     {
       "type": "emphasis",
       "cue": "Every name a shield",
-      "from": 32.29,
-      "to": 35.89,
       "props": {
         "big_text": "EVERY NAME A SHIELD",
         "sub_text": "EVERY SHIELD AN ADMISSION",
         "halo_color": "hot"
       },
-      "music": "swell"
+      "music": "swell",
+      "from": 31.78,
+      "to": 35.72
     },
     {
       "type": "spotlight",
       "cue": "A man who feels safe",
-      "from": 35.89,
-      "to": 39.86,
       "props": {
         "char": "duryodhana",
         "pose": "idle",
@@ -118,13 +135,13 @@
         "headline": "NEVER COUNTS HIS OWN ARMY",
         "glow": "hot"
       },
-      "music": "low"
+      "music": "low",
+      "from": 35.72,
+      "to": 39.87
     },
     {
       "type": "reflection",
-      "cue": "Naming is boasting",
-      "from": 39.86,
-      "to": 44.43,
+      "cue": "Counting is boasting",
       "props": {
         "glyph_svg": "gada_mace",
         "left": {
@@ -132,17 +149,19 @@
           "pose": "idle"
         },
         "right": {
-          "char": "bhishma",
+          "char": "drona",
           "pose": "idle"
         },
-        "dividing_line": true
+        "dividing_line": false
       },
-      "music": "low"
+      "music": "low",
+      "from": 39.87,
+      "to": 44.43
     }
   ],
   "sfx_cues": [
     {
-      "cue": "One warrior at a time",
+      "cue": "Now Duryodhana names",
       "kind": "wind",
       "db": -14,
       "offset": 0.2
@@ -164,32 +183,35 @@
     ],
     "cool": [
       "duryodhana",
+      "drona",
       "bheeshma",
       "karna",
       "kripa",
       "ashwatthama",
-      "vikarna"
+      "vikarna",
+      "grandsire",
+      "teacher"
     ]
   },
   "recitation": {
-    "start": 4.74,
-    "end": 13.34,
+    "start": 4.48,
+    "end": 13.08,
     "lines": [
       [
-        5.04,
-        6.87
+        4.78,
+        6.61
       ],
       [
-        7.17,
-        8.66
+        6.91,
+        8.4
       ],
       [
-        9.21,
-        10.82
+        8.95,
+        10.56
       ],
       [
-        11.12,
-        12.74
+        10.86,
+        12.48
       ]
     ]
   }

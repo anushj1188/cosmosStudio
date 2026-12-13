@@ -7,7 +7,7 @@
     {
       "type": "hook",
       "from": 0.0,
-      "to": 4.45,
+      "to": 4.54,
       "props": {
         "eyebrow": "BHAGAVAD GITA · 1.10",
         "headline": "GRANDFATHER VS COUSIN",
@@ -18,8 +18,8 @@
     {
       "type": "title",
       "cue": "aparyāptaṁ",
-      "from": 4.45,
-      "to": 13.43,
+      "from": 4.54,
+      "to": 13.52,
       "props": {
         "book_chip": "BHAGAVAD GITA · 1.10",
         "deva": [
@@ -34,8 +34,8 @@
     {
       "type": "dialogue",
       "cue": "Duryodhana puts the two",
-      "from": 13.78,
-      "to": 17.11,
+      "from": 13.87,
+      "to": 17.2,
       "props": {
         "left": {
           "char": "bhishma",
@@ -56,8 +56,8 @@
     {
       "type": "spotlight",
       "cue": "his own mouth",
-      "from": 17.11,
-      "to": 19.63,
+      "from": 17.2,
+      "to": 19.7,
       "props": {
         "char": "duryodhana",
         "pose": "idle",
@@ -71,24 +71,25 @@
     {
       "type": "two_armies",
       "cue": "Our army is unlimited",
-      "from": 19.63,
-      "to": 24.67,
+      "from": 19.7,
+      "to": 24.73,
       "props": {
         "left_army": "army_kaurava",
         "right_army": "army_pandava",
         "keyword": "UNLIMITED VS LIMITED",
         "background": "bg_battlefield_dusk"
       },
-      "music": "swell"
+      "music": "swell",
+      "sfx": "boom"
     },
     {
       "type": "emphasis",
       "cue": "Theirs is limited",
-      "from": 24.67,
-      "to": 31.23,
+      "from": 24.73,
+      "to": 31.55,
       "props": {
         "big_text": "AND HIS, LIMITED",
-        "sub_text": "BUT THE KAURAVA ARMY WAS BIGGER",
+        "sub_text": "KAURAVA ARMY WAS BIGGER",
         "halo_color": "hot"
       },
       "music": "low"
@@ -96,8 +97,8 @@
     {
       "type": "verse_plaque",
       "cue": "Commentators call this",
-      "from": 31.23,
-      "to": 36.86,
+      "from": 31.55,
+      "to": 36.46,
       "props": {
         "deva": [
           "विपरीत बुद्धि"
@@ -113,8 +114,8 @@
     {
       "type": "spotlight",
       "cue": "when the end is near",
-      "from": 36.86,
-      "to": 39.11,
+      "from": 36.46,
+      "to": 39.0,
       "props": {
         "char": "duryodhana",
         "pose": "idle",
@@ -128,8 +129,8 @@
     {
       "type": "reflection",
       "cue": "His own comparison",
-      "from": 39.11,
-      "to": 43.24,
+      "from": 39.0,
+      "to": 43.59,
       "props": {
         "glyph_svg": "celestial_halo",
         "left": {
@@ -140,7 +141,7 @@
           "char": "bhishma",
           "pose": "idle"
         },
-        "dividing_line": true
+        "dividing_line": false
       },
       "music": "low"
     }
@@ -177,24 +178,24 @@
     ]
   },
   "recitation": {
-    "start": 4.9,
-    "end": 13.43,
+    "start": 4.99,
+    "end": 13.52,
     "lines": [
       [
-        5.2,
-        6.72
+        5.29,
+        6.81
       ],
       [
-        7.02,
-        8.81
+        7.11,
+        8.9
       ],
       [
-        9.36,
-        10.88
+        9.45,
+        10.97
       ],
       [
-        11.18,
-        12.83
+        11.27,
+        12.92
       ]
     ]
   }

@@ -120,7 +120,8 @@
         "keyword": "FIGHT, DO NOT PRAY",
         "background": "bg_battlefield_dusk"
       },
-      "music": "swell"
+      "music": "swell",
+      "sfx": "whoosh"
     },
     {
       "type": "reflection",

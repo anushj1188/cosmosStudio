@@ -7,7 +7,7 @@
     {
       "type": "hook",
       "from": 0.0,
-      "to": 4.37,
+      "to": 4.45,
       "props": {
         "eyebrow": "BHAGAVAD GITA · 1.4-1.6",
         "headline": "THE PRINCE READS THE ROSTER",
@@ -18,8 +18,8 @@
     {
       "type": "title",
       "cue": "atra",
-      "from": 4.37,
-      "to": 12.99,
+      "from": 4.45,
+      "to": 13.07,
       "props": {
         "book_chip": "BHAGAVAD GITA · 1.4-1.6",
         "deva": [
@@ -34,8 +34,8 @@
     {
       "type": "spotlight",
       "cue": "Duryodhana keeps talking",
-      "from": 13.34,
-      "to": 15.82,
+      "from": 13.42,
+      "to": 16.3,
       "props": {
         "char": "duryodhana",
         "pose": "idle",
@@ -49,8 +49,8 @@
     {
       "type": "dialogue",
       "cue": "listing the warriors",
-      "from": 15.82,
-      "to": 19.31,
+      "from": 16.3,
+      "to": 19.84,
       "props": {
         "left": {
           "char": "duryodhana",
@@ -71,8 +71,8 @@
     {
       "type": "emphasis",
       "cue": "To himself",
-      "from": 19.31,
-      "to": 20.7,
+      "from": 19.84,
+      "to": 21.19,
       "props": {
         "big_text": "TO HIMSELF",
         "sub_text": "NOT TO HIS TEACHER",
@@ -83,21 +83,22 @@
     {
       "type": "two_armies",
       "cue": "Yuyudhana",
-      "from": 20.7,
-      "to": 30.82,
+      "from": 21.19,
+      "to": 30.57,
       "props": {
         "left_army": "army_kaurava",
         "right_army": "army_pandava",
         "keyword": "FOURTEEN MAHARATHIS",
         "background": "bg_battlefield_dusk"
       },
-      "music": "swell"
+      "music": "swell",
+      "sfx": "conch"
     },
     {
       "type": "spotlight",
       "cue": "Then Abhimanyu",
-      "from": 30.82,
-      "to": 35.39,
+      "from": 30.57,
+      "to": 35.13,
       "props": {
         "char": "abhimanyu",
         "pose": "idle",
@@ -111,8 +112,8 @@
     {
       "type": "emphasis",
       "cue": "A single warrior worth",
-      "from": 35.39,
-      "to": 38.34,
+      "from": 35.13,
+      "to": 38.3,
       "props": {
         "big_text": "1 WARRIOR",
         "sub_text": "WORTH TEN THOUSAND MEN",
@@ -123,21 +124,22 @@
     {
       "type": "two_armies",
       "cue": "He names fourteen",
-      "from": 38.34,
-      "to": 41.53,
+      "from": 38.3,
+      "to": 41.51,
       "props": {
         "left_army": "army_kaurava",
         "right_army": "army_pandava",
         "keyword": "THE LIST KEEPS GROWING",
         "background": "bg_battlefield_dusk"
       },
-      "music": "swell"
+      "music": "swell",
+      "sfx": "wind"
     },
     {
       "type": "reflection",
       "cue": "The army grows",
-      "from": 41.53,
-      "to": 44.0,
+      "from": 41.51,
+      "to": 43.97,
       "props": {
         "glyph_svg": "oil_lamp",
         "left": {
@@ -188,24 +190,24 @@
     ]
   },
   "recitation": {
-    "start": 4.82,
-    "end": 12.99,
+    "start": 4.9,
+    "end": 13.07,
     "lines": [
       [
-        5.12,
-        6.59
+        5.2,
+        6.67
       ],
       [
-        6.89,
-        8.41
+        6.97,
+        8.49
       ],
       [
-        8.96,
-        10.44
+        9.04,
+        10.52
       ],
       [
-        10.74,
-        12.39
+        10.82,
+        12.47
       ]
     ]
   }

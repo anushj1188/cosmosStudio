@@ -7,7 +7,7 @@
     {
       "type": "hook",
       "from": 0.0,
-      "to": 3.83,
+      "to": 3.98,
       "props": {
         "eyebrow": "BHAGAVAD GITA · 1.9",
         "headline": "THE CROWD HE CANNOT NAME",
@@ -18,8 +18,8 @@
     {
       "type": "title",
       "cue": "anye",
-      "from": 3.83,
-      "to": 12.45,
+      "from": 3.98,
+      "to": 12.6,
       "props": {
         "book_chip": "BHAGAVAD GITA · 1.9",
         "deva": [
@@ -34,8 +34,8 @@
     {
       "type": "spotlight",
       "cue": "The six names",
-      "from": 12.8,
-      "to": 16.97,
+      "from": 12.95,
+      "to": 17.12,
       "props": {
         "char": "duryodhana",
         "pose": "idle",
@@ -49,8 +49,8 @@
     {
       "type": "dialogue",
       "cue": "Many more heroes",
-      "from": 16.97,
-      "to": 19.59,
+      "from": 17.12,
+      "to": 19.74,
       "props": {
         "left": {
           "char": "duryodhana",
@@ -71,8 +71,8 @@
     {
       "type": "emphasis",
       "cue": "ready to die for me",
-      "from": 19.59,
-      "to": 21.25,
+      "from": 19.74,
+      "to": 21.4,
       "props": {
         "big_text": "READY TO DIE",
         "sub_text": "FOR ME",
@@ -83,21 +83,22 @@
     {
       "type": "two_armies",
       "cue": "Skilled in the art",
-      "from": 21.25,
-      "to": 25.21,
+      "from": 21.4,
+      "to": 25.36,
       "props": {
         "left_army": "army_kaurava",
         "right_army": "army_pandava",
         "keyword": "MANY MORE, UNNAMED",
         "background": "bg_battlefield_dusk"
       },
-      "music": "swell"
+      "music": "swell",
+      "sfx": "wind"
     },
     {
       "type": "spotlight",
       "cue": "not one of them",
-      "from": 25.21,
-      "to": 31.97,
+      "from": 25.36,
+      "to": 32.12,
       "props": {
         "char": "duryodhana",
         "pose": "idle",
@@ -111,8 +112,8 @@
     {
       "type": "emphasis",
       "cue": "when the prayer runs out",
-      "from": 31.97,
-      "to": 33.73,
+      "from": 32.12,
+      "to": 33.88,
       "props": {
         "big_text": "WHEN THE PRAYER",
         "sub_text": "RUNS OUT",
@@ -123,8 +124,8 @@
     {
       "type": "reflection",
       "cue": "The louder the roster",
-      "from": 33.73,
-      "to": 36.73,
+      "from": 33.88,
+      "to": 36.88,
       "props": {
         "glyph_svg": "inverted_tree",
         "left": {
@@ -135,7 +136,7 @@
           "char": "drona",
           "pose": "idle"
         },
-        "dividing_line": true
+        "dividing_line": false
       },
       "music": "low"
     }
@@ -172,24 +173,24 @@
     ]
   },
   "recitation": {
-    "start": 4.28,
-    "end": 12.45,
+    "start": 4.43,
+    "end": 12.6,
     "lines": [
       [
-        4.58,
-        5.91
+        4.73,
+        6.06
       ],
       [
-        6.21,
-        7.84
+        6.36,
+        7.99
       ],
       [
-        8.39,
-        9.88
+        8.54,
+        10.03
       ],
       [
-        10.18,
-        11.85
+        10.33,
+        12.0
       ]
     ]
   }

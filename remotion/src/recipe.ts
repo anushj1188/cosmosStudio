@@ -112,6 +112,7 @@ export type Recipe = {
   audio: string;               // "voice.wav" (in public/)
   timings: string;             // "timings.json" (in public/)
   scenes: Scene[];
+  backdrop?: string;           // "sunburst" | "mandala" | "starfield" | "off"; omit = auto-pick by verse number
   // Filled by bin/mix-audio.py from the voice: where the chanted verse is and each pada's span,
   // so the title plaque can light the pada being chanted and captions can style Sanskrit.
   recitation?: { start?: number; end: number; lines: [number, number][] };  // start > 0: chant follows a spoken hook

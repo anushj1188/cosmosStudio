@@ -64,7 +64,8 @@
         "keyword": "YOUR OWN STUDENT",
         "background": "bg_battlefield_dusk"
       },
-      "music": "swell"
+      "music": "swell",
+      "sfx": "wind"
     },
     {
       "type": "emphasis",
@@ -131,7 +132,8 @@
         "keyword": "HE LEADS THE ENEMY",
         "background": "bg_battlefield"
       },
-      "music": "swell"
+      "music": "swell",
+      "sfx": "whoosh"
     },
     {
       "type": "reflection",

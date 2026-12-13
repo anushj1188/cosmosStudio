@@ -134,6 +134,63 @@ const Sunburst: React.FC = () => {
   );
 };
 
+// Concentric rings + 12 lotus petals, very slow rotation. Static-feeling counterweight to Sunburst.
+const Mandala: React.FC = () => {
+  const frame = useCurrentFrame();
+  const rot = (frame / FPS) * 1.5;
+  return (
+    <svg width="720" height="1280" style={{ position: "absolute", inset: 0, opacity: 0.08, mixBlendMode: "screen" }}>
+      <g transform={`translate(360 640) rotate(${rot})`}>
+        {[200, 320, 460, 620].map((r, i) => (
+          <circle key={`c${i}`} r={r} fill="none"
+                  stroke={i % 2 ? "#ffffff" : ACCENT} strokeWidth={1.5} strokeDasharray="4 8" />
+        ))}
+        {Array.from({ length: 12 }).map((_, i) => (
+          <ellipse key={`p${i}`} cx={0} cy={-380} rx={28} ry={60} fill={ACCENT}
+                   transform={`rotate(${(360 / 12) * i})`} />
+        ))}
+      </g>
+    </svg>
+  );
+};
+
+// 60 pseudo-random twinkling dots. Deterministic by index so renders are reproducible.
+const Starfield: React.FC = () => {
+  const frame = useCurrentFrame();
+  const stars = Array.from({ length: 60 }, (_, i) => {
+    const x = (i * 97) % 720;
+    const y = (i * 131) % 1280;
+    const twinkle = 0.3 + 0.7 * Math.abs(Math.sin((frame / FPS) * 1.2 + i));
+    const size = 1 + (i % 3);
+    return { x, y, twinkle, size, key: i };
+  });
+  return (
+    <svg width="720" height="1280" style={{ position: "absolute", inset: 0, mixBlendMode: "screen" }}>
+      {stars.map((s) => (
+        <circle key={s.key} cx={s.x} cy={s.y} r={s.size} fill="#ffffff" opacity={s.twinkle * 0.5} />
+      ))}
+    </svg>
+  );
+};
+
+// Pick a backdrop by verse number so no two consecutive reels wear the same backdrop.
+// Add a new variant? Append to BACKDROPS and the switch below — the cycle expands automatically.
+const BACKDROPS = ["sunburst", "mandala", "starfield", "off"] as const;
+type BackdropVariant = typeof BACKDROPS[number];
+function backdropFor(verseId: string, override?: string): BackdropVariant {
+  const found = (BACKDROPS as readonly string[]).includes(override || "")
+    ? (override as BackdropVariant) : null;
+  if (found) return found;
+  const n = Number(verseId.match(/bg-\d+-(\d+)/)?.[1] ?? 0);
+  return BACKDROPS[n % BACKDROPS.length];
+}
+const Backdrop: React.FC<{ variant: BackdropVariant }> = ({ variant }) => {
+  if (variant === "sunburst")  return <Sunburst />;
+  if (variant === "mandala")   return <Mandala />;
+  if (variant === "starfield") return <Starfield />;
+  return null;   // "off"
+};
+
 const OrbitingLamp: React.FC<{ cx: number; cy: number; r: number; speed: number }> = ({ cx, cy, r, speed }) => {
   const frame = useCurrentFrame();
   const a = (frame / FPS) * speed - Math.PI / 2;
@@ -429,16 +486,18 @@ const SceneEmphasis: React.FC<{ props: EmphasisProps }> = ({ props }) => {
   return (
     <AbsoluteFill>
       <div style={{
-        position: "absolute", top: 430, left: "50%",
+        position: "absolute", top: 410, left: "50%",
         transform: `translateX(-50%) scale(${inProg * pulse})`,
-        padding: "30px 46px", background: MAROON, color: ACCENT,
-        fontFamily: "Georgia, serif", fontWeight: 900, fontSize: 66, letterSpacing: 3,
+        padding: "26px 44px", background: MAROON, color: ACCENT,
+        fontFamily: "Georgia, serif", fontWeight: 900,
+        // shrink big_text when a sub_text sits below it so the 60px glow doesn't collide
+        fontSize: props.sub_text ? 54 : 66, letterSpacing: 3,
         borderRadius: 24, border: `6px solid ${ACCENT}`,
         boxShadow: `0 0 ${30 + 30 * (pulse - 1) * 10}px ${haloTint}cc`,
       }}>{props.big_text}</div>
       {props.sub_text && (
         <div style={{
-          position: "absolute", top: 680, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap",
+          position: "absolute", top: 760, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap",
           padding: "16px 28px", color: `rgba(154,200,255,${otherFade})`, background: "rgba(10,4,22,.45)",
           fontFamily: "Georgia, serif", fontWeight: 800, fontSize: 32, letterSpacing: 2,
           borderRadius: 16, border: `3px dashed rgba(154,200,255,${otherFade * 0.6})`,
@@ -770,7 +829,7 @@ export const GitaShort: React.FC<{
   return (
     <AbsoluteFill style={{ background: BG }}>
       <DotPattern />
-      <Sunburst />
+      <Backdrop variant={backdropFor(recipe.verse_id, recipe.backdrop)} />
       <Audio src={audioSrc} />
       {recipe.scenes.map((sc, i) => (
         <Sequence
