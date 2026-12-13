@@ -8,6 +8,7 @@
 #   ./run.sh web                   launch the web dashboard at http://localhost:3000
 #   ./run.sh tests                 run pytest + ruff + tsc + shellcheck (skips missing tools)
 #   ./run.sh audition <respell>... audition one or more Parler respellings (~30 s model load + ~5 s/word)
+#   ./run.sh describe <verse> [--translation "..."]   generate YT + IG description .txt files in the verse's folder
 #   ./run.sh --help                this message
 #
 # Examples:
@@ -39,6 +40,16 @@ case "$cmd" in
       uv pip install -e ".[web]"
     fi
     PORT="${PORT:-3000}" exec "$REPO/.venv/bin/python" -m web.app
+    ;;
+
+  describe)
+    shift
+    if [ $# -eq 0 ]; then
+      echo "usage: ./run.sh describe <verse-id> [--translation \"<English translation>\"]" >&2
+      echo "  e.g.  ./run.sh describe bg-01-04-06 --translation \"Behold the mighty army...\"" >&2
+      exit 2
+    fi
+    exec "$REPO/.venv/bin/python" "$REPO/bin/make-description.py" "$@"
     ;;
 
   audition)

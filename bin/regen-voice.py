@@ -481,13 +481,16 @@ if rec:  # recited verse first, over the title card that shows it in Devanagari
     #   pre (hook + opener) + gap + recitation + gap + main (setup + beats + ...)
     K = len(untag(_hook).split()) + len(untag(_opener).split())
     if 0 < K < len(timings.words):
-        split_t = timings.words[K - 1].end
-        split_i = int(split_t * SR)
-        pre_audio = en[:split_i]
+        # Extend pre_audio past Whisper's word.end by ~0.15 s to catch trailing
+        # consonants (e.g. the "n" tail on "confession") that release after the
+        # recognised word boundary. Bound by the first main word's onset so we
+        # don't bleed the main's opening phoneme into the pre-chant segment.
+        pre_cut = min(timings.words[K - 1].end + 0.15, timings.words[K].start - 0.02)
+        pre_audio = en[: int(pre_cut * SR)]
         # Start the main part just before its first word, and shift timings from that same
         # point: splitting at the hook's end left the silence before the first word in the
         # audio but not in the timings, so captions and cuts ran ~0.6 s ahead of the voice.
-        main_old_start = max(split_t, timings.words[K].start - 0.05)
+        main_old_start = max(pre_cut, timings.words[K].start - 0.05)
         main_audio = en[int(main_old_start * SR) :]
     else:
         pre_audio = np.zeros(0, np.float32)
