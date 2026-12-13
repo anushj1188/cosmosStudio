@@ -39,6 +39,9 @@ voice:
       Drupada: "Droopadha"              # plain "Drupad" came out garbled on bg-01-03
       Dhrishtadyumna: "Dhrishtadyumna"  # drop the 'h' Parler keeps swallowing; audition if still off
       Mamakah: "Maamakaa"              # the quiz word (māmakāḥ) said by the English narrator
+      breath: "breth"                  # bg-01-08: raw "breath" came out as voiced "breathe"
+      vipreet: "vi-preet"              # Sanskrit compound in bg-01-10; respell forces /vi-preet/
+      buddhi: "boodhi"                 # bg-01-10 "vipreet buddhi"; forces /BOOD-hee/
   kokoro_voice: hm_omega     # narrator (Sanjaya) — Kokoro Hindi-English male; used when tts adapter = kokoro
   cast:                      # [[speaker: ...]] lines in authored.yaml; recitation.speaker
     dhritarashtra: {kokoro_voice: "hm_psi", speed: 1.0}    # the old blind king

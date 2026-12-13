@@ -93,7 +93,9 @@ No LLM in the hot loop. No `.tsx` edits per episode.
 
 ```
 run.sh              single CLI entry point
-bin/                render-verse (bash) + regen-voice.py + mix-audio.py + audition-parler.py
+bin/                render-verse (bash) + regen-voice.py + mix-audio.py
+                    audition-parler.py / audition-name.py (TTS auditions, not in pipeline)
+                    make-description.py (writes YouTube + Instagram description files)
 remotion/           React renderer (Remotion 4)
   src/              GitaShort.tsx (generic composition; name is historical)
                     SubscribeCTA.tsx (recurring end-card; standalone composition)
