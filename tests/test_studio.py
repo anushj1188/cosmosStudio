@@ -65,6 +65,36 @@ def test_cache_keys_are_deterministic_and_sensitive(tmp_path: Path) -> None:
     )
     assert k3 != k1
 
+    end_img = tmp_path / "end.png"
+    end_img.write_bytes(b"end-v1")
+    k4 = compute_clip_cache_key(
+        prompt="a",
+        model_id="m",
+        frames=97,
+        width=480,
+        height=832,
+        fps=24,
+        seed=1,
+        image_path=img,
+        end_image_path=end_img,
+    )
+    assert k4 != k3
+
+    aud = tmp_path / "line.wav"
+    aud.write_bytes(b"wav-v1")
+    k5 = compute_clip_cache_key(
+        prompt="a",
+        model_id="m",
+        frames=97,
+        width=480,
+        height=832,
+        fps=24,
+        seed=1,
+        image_path=img,
+        audio_path=aud,
+    )
+    assert k5 != k3
+
     ik1 = compute_image_cache_key(
         prompt="p",
         model="schnell",

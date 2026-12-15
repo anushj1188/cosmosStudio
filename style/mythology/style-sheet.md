@@ -23,3 +23,10 @@ the cadence, hook rules, and visual anchors from 2–3 reference Reels.
 ## 4. Audio & Loudness
 - **Narration**: Warm storytelling delivery (`Divya` Parler voice at `1.0x`, configured in `config/channels/mythology.yaml`), plain ASCII spellings for names (`respell:`).
 - **Mix**: `-14 LUFS`, `-1.5 dBTP` true peak; ambient AI-video audio muted (`ambient_volume: 0`) so voice + devotional music bed stay clean.
+
+## 5. Script & LTX Directing Rules (Important for Clean Animation)
+- **Write short, concrete visual beats (2.5–5s each):** Match each line directly to one visual action rather than cramming two actions into one 10s shot.
+- **No prop-to-face travel in one shot:** Never ask I2V to pick up a bowl/object from a table and bring it to a face (causes teleporting props). Cut from *holding the bowl* → a *close-up keyframe where the finger is already touching the forehead*.
+- **Keep characters grounded:** Specify *"feet planted firmly on the floor, gentle subtle movement, no jumping or floating"* on multi-character wide shots; save full embraces for a settled hug keyframe.
+- **Dialogue vs Narration:** Use `"dialogue_phrase"` (`ltx-2-mlx a2v`) on direct quoted speech so characters lip-sync naturally, and keep 3rd-person narration over establishing/reaction shots.
+- **Check keyframes first:** Run `./run.sh clips --images-only --channel <ch> <id>` and inspect generated PNGs before spending GPU time on LTX video clips.

@@ -97,6 +97,32 @@ def test_voice_presets_catalog_and_urls(tmp_path: Path) -> None:
     assert attached[1]["sample_url"] is None
 
 
+def _load_gen_clips():
+    spec = importlib.util.spec_from_file_location("gen_clips", REPO / "bin/gen-clips.py")
+    assert spec is not None
+    assert spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_find_phrase_span_slices_dialogue_accurately() -> None:
+    gc = _load_gen_clips()
+    words = [
+        {"word": "Curiously,", "start": 10.6, "end": 11.1},
+        {"word": "asked,", "start": 11.8, "end": 12.1},
+        {"word": "Mother,", "start": 12.14, "end": 12.68},
+        {"word": "why", "start": 13.07, "end": 13.3},
+        {"word": "ask?", "start": 13.4, "end": 13.9},
+    ]
+    hit = gc.find_phrase_span(words, "Mother, why ask?")
+    assert hit is not None
+    t0, t1, next_pos = hit
+    assert t0 == 12.11
+    assert t1 == 13.98
+    assert next_pos == 5
+
+
 def test_models_reject_invalid_ai_video_and_authored() -> None:
     with pytest.raises(ValidationError):
         AiVideoScene(type="ai_video")  # missing timing and cue
