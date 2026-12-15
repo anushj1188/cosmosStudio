@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bin/render-verse [--keep-voice] [--force-clips] [--channel <ch>] <EPISODE_ID>
+# bin/render-verse [--keep-voice] [--force-clips] [--skip-clips] [--channel <ch>] <EPISODE_ID>
 #
 # One-command pipeline for any episode across any channel. Expects two hand-authored files:
 #   content/<channel>/<EPISODE_ID>/authored.yaml  (script or narration, metadata)
@@ -22,6 +22,7 @@ set -euo pipefail
 KEEP_VOICE=0
 FORCE_CLIPS=0
 IMAGES_ONLY=0
+SKIP_CLIPS=0
 CHANNEL_ARG=""
 VERSE_ID=""
 
@@ -30,6 +31,7 @@ while [ $# -gt 0 ]; do
     --keep-voice)  KEEP_VOICE=1; shift ;;
     --force-clips) FORCE_CLIPS=1; shift ;;
     --images-only) IMAGES_ONLY=1; shift ;;
+    --skip-clips)  SKIP_CLIPS=1; shift ;;
     --channel|-c)  CHANNEL_ARG="${2:-}"; shift 2 ;;
     --channel=*)   CHANNEL_ARG="${1#*=}"; shift ;;
     -*)            echo "unknown option: $1" >&2; exit 2 ;;
@@ -42,9 +44,10 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$VERSE_ID" ]; then
-  echo "usage: bin/render-verse [--keep-voice] [--force-clips] [--channel <ch>] <EPISODE_ID>" >&2
+  echo "usage: bin/render-verse [--keep-voice] [--force-clips] [--skip-clips] [--channel <ch>] <EPISODE_ID>" >&2
   echo "  --keep-voice   reuse existing voice.wav + timings.json (re-mix and re-render only)" >&2
   echo "  --force-clips  bypass SHA-256 cache for ai_video keyframes/clips" >&2
+  echo "  --skip-clips   skip gen-clips.py and reuse already rendered clips/*.mp4 as-is" >&2
   exit 2
 fi
 
@@ -82,11 +85,15 @@ fi
 echo "[1b/7] scene cues + music + sfx + loudness …"
 "$PY" "$REPO/bin/mix-audio.py" "$VERSE_ID" --channel "$CHANNEL"
 
-echo "[1c/7] ai_video keyframes & clips (if any) …"
-CLIP_ARGS=("$VERSE_ID" "--channel" "$CHANNEL")
-[ "$FORCE_CLIPS" = 1 ] && CLIP_ARGS+=("--force")
-[ "$IMAGES_ONLY" = 1 ] && CLIP_ARGS+=("--images-only")
-"$PY" "$REPO/bin/gen-clips.py" "${CLIP_ARGS[@]}"
+if [ "$SKIP_CLIPS" = 1 ]; then
+  echo "[1c/7] ai_video keyframes & clips skipped (--skip-clips)"
+else
+  echo "[1c/7] ai_video keyframes & clips (if any) …"
+  CLIP_ARGS=("$VERSE_ID" "--channel" "$CHANNEL")
+  [ "$FORCE_CLIPS" = 1 ] && CLIP_ARGS+=("--force")
+  [ "$IMAGES_ONLY" = 1 ] && CLIP_ARGS+=("--images-only")
+  "$PY" "$REPO/bin/gen-clips.py" "${CLIP_ARGS[@]}"
+fi
 
 echo "[2/7] copy mix + timings → remotion public …"
 mkdir -p "$PUBLIC"
@@ -206,8 +213,15 @@ print(json.dumps(d))
 else
   OUTRO="$REPO/content/$CHANNEL/_outro/subscribe_cta.mp4"
   if [ ! -f "$OUTRO" ]; then
-    echo "    (missing $OUTRO — skipping stitch, final = remotion-${VERSE_ID}.mp4)"
-    cp "$JOB/remotion-${VERSE_ID}.mp4" "$JOB/final-${VERSE_ID}.mp4"
+    echo "    (no _outro — appending 1.0s fade-to-black tail → final-${VERSE_ID}.mp4)"
+    MAIN_DUR="$("$PY" -c "import json, subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','json','$JOB/remotion-${VERSE_ID}.mp4'])); print(f\"{float(d['format']['duration']):.3f}\")")"
+    FADE_ST="$("$PY" -c "print(f\"{max(0.0, float('$MAIN_DUR') - 0.35):.3f}\")")"
+    ffmpeg -y -hide_banner -loglevel error \
+      -i "$JOB/remotion-${VERSE_ID}.mp4" \
+      -vf "fade=t=out:st=${FADE_ST}:d=0.35,tpad=stop_mode=add:stop_duration=1.0:color=black" \
+      -af "afade=t=out:st=${FADE_ST}:d=0.35,apad=pad_dur=1.0" -shortest \
+      -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 192k \
+      -movflags +faststart "$JOB/final-${VERSE_ID}.mp4"
   else
     concat "$JOB/remotion-${VERSE_ID}.mp4" "$OUTRO" "$JOB/final-${VERSE_ID}.mp4"
   fi

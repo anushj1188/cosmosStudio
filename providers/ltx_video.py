@@ -77,8 +77,10 @@ def compute_clip_cache_key(
     fps: int,
     seed: int,
     image_path: Path | None = None,
+    end_image_path: Path | None = None,
+    audio_path: Path | None = None,
 ) -> str:
-    """Compute a deterministic SHA-256 key for an LTX clip and optional keyframe image."""
+    """Compute a deterministic SHA-256 key for an LTX clip and optional media inputs."""
     payload: dict[str, Any] = {
         "prompt": prompt,
         "model_id": model_id,
@@ -88,6 +90,10 @@ def compute_clip_cache_key(
         "fps": fps,
         "seed": seed,
         "image_sha256": _file_digest(image_path) if image_path and image_path.is_file() else None,
+        "end_image_sha256": (
+            _file_digest(end_image_path) if end_image_path and end_image_path.is_file() else None
+        ),
+        "audio_sha256": _file_digest(audio_path) if audio_path and audio_path.is_file() else None,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
 
@@ -108,6 +114,8 @@ def generate_scene_clip(
     duration_sec: float,
     seed: int = 42,
     image_path: Path | None = None,
+    end_image_path: Path | None = None,
+    audio_path: Path | None = None,
     model_id: str = "dgrauet/ltx-2.3-mlx-q4",
     width: int = 480,
     height: int = 832,
@@ -117,13 +125,19 @@ def generate_scene_clip(
     normalize: bool = True,
     force: bool = False,
 ) -> Path:
-    """Generate one vertical AI video clip via `ltx-2-mlx` with deterministic caching."""
+    """Generate one vertical AI video clip via `ltx-2-mlx` (`generate` or `a2v`)."""
     frames = snap_to_ltx_frame_grid(duration_sec, fps=fps)
     w32 = snap_dim_32(width)
     h32 = snap_dim_32(height)
     resolved_img = image_path.resolve() if image_path else None
     if resolved_img and not resolved_img.is_file():
         raise FileNotFoundError(f"reference image not found: {resolved_img}")
+    resolved_end_img = end_image_path.resolve() if end_image_path else None
+    if resolved_end_img and not resolved_end_img.is_file():
+        raise FileNotFoundError(f"end reference image not found: {resolved_end_img}")
+    resolved_audio = audio_path.resolve() if audio_path else None
+    if resolved_audio and not resolved_audio.is_file():
+        raise FileNotFoundError(f"dialogue audio not found: {resolved_audio}")
 
     cache_key = compute_clip_cache_key(
         prompt=prompt,
@@ -134,6 +148,8 @@ def generate_scene_clip(
         fps=fps,
         seed=seed,
         image_path=resolved_img,
+        end_image_path=resolved_end_img,
+        audio_path=resolved_audio,
     )
     meta_path = output_path.with_suffix(output_path.suffix + ".meta.json")
     if not force and output_path.is_file() and _read_meta(meta_path).get("sha256") == cache_key:
@@ -148,9 +164,16 @@ def generate_scene_clip(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     raw_out = output_path.with_suffix(".raw.mp4") if normalize else output_path
 
-    cmd = [*runner, "generate"]
-    if resolved_img:
-        cmd.extend(["--image", str(resolved_img), "0", "1.0", "guide"])
+    if resolved_audio:
+        cmd = [*runner, "a2v", "--audio", str(resolved_audio)]
+        if resolved_img:
+            cmd.extend(["--image", str(resolved_img)])
+    else:
+        cmd = [*runner, "generate"]
+        if resolved_img:
+            cmd.extend(["--image", str(resolved_img), "0", "1.0", "guide"])
+        if resolved_end_img:
+            cmd.extend(["--image", str(resolved_end_img), str(frames - 1), "1.0", "guide"])
     cmd.extend(
         [
             "--prompt",

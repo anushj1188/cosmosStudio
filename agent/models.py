@@ -103,10 +103,12 @@ class AiVideoScene(BaseModel):
     cue: Optional[str] = None
     chip: Optional[str] = None
     image: Optional[str] = None
+    end_image: Optional[str] = None
     image_public: Optional[str] = None
     image_prompt: Optional[str] = None
     prompt: Optional[str] = None
     motion_prompt: Optional[str] = None
+    dialogue_phrase: Optional[str] = None
     clip_src: Optional[str] = None
     clip_duration_sec: Optional[float] = Field(default=None, gt=0)
     seed: Optional[int] = None

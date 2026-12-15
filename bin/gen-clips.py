@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -20,12 +21,36 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from agent.channels import channel_config, resolve_channel  # noqa: E402
+from agent.util import ffmpeg  # noqa: E402
 from providers.ltx_video import (  # noqa: E402
     find_ltx_runner,
     generate_scene_clip,
     snap_to_ltx_frame_grid,
 )
 from providers.mflux_image import find_mflux_bin, generate_image  # noqa: E402
+
+
+def _norm_tok(w: str) -> str:
+    return re.sub(r"[^\w]", "", w.lower())
+
+
+def find_phrase_span(
+    words: list[dict], phrase: str, pos: int = 0
+) -> tuple[float, float, int] | None:
+    """Locate consecutive `phrase` words in Whisper `timings.json` -> `(start, end, next_pos)`."""
+    toks = [_norm_tok(w["word"]) for w in words]
+    want = [_norm_tok(w) for w in phrase.split() if _norm_tok(w)]
+    if not want:
+        return None
+    hit = next(
+        (i for i in range(pos, len(toks) - len(want) + 1) if toks[i : i + len(want)] == want),
+        None,
+    )
+    if hit is None:
+        return None
+    start = max(0.0, float(words[hit]["start"]) - 0.03)
+    end = float(words[hit + len(want) - 1]["end"]) + 0.08
+    return (round(start, 3), round(end, 3), hit + len(want))
 
 
 def _resolve_repo_path(raw: str) -> Path:
@@ -85,6 +110,12 @@ def main() -> None:
             sys.exit(f"    [clips] {msg}")
         print(f"    [clips] WARN: {msg}")
 
+    job_dir = REPO / "content" / channel / args.episode_id
+    voice_wav = job_dir / "voice.wav"
+    timings_path = job_dir / "timings.json"
+    words = json.loads(timings_path.read_text()).get("words", []) if timings_path.is_file() else []
+    word_pos = 0
+
     changed = False
     for idx, sc in ai_scenes:
         scene_id = sc.get("id") or f"scene_{idx:02d}"
@@ -93,6 +124,8 @@ def main() -> None:
         # 1. Resolve or generate keyframe image
         img_rel = sc.get("image")
         img_path = _resolve_repo_path(img_rel) if img_rel else None
+        end_img_rel = sc.get("end_image")
+        end_img_path = _resolve_repo_path(end_img_rel) if end_img_rel else None
         if sc.get("image_prompt") and (not img_path or not img_path.is_file() or args.force):
             if img_path is None:
                 img_path = REPO / "style" / channel / "images" / args.episode_id / f"{scene_id}.png"
@@ -124,6 +157,44 @@ def main() -> None:
         else:
             dur = float(sc.get("duration_sec") or 4.0)
 
+        snapped_frames = snap_to_ltx_frame_grid(dur, fps=fps)
+        dialogue_wav: Path | None = None
+        phrase = sc.get("dialogue_phrase")
+        if phrase and words and voice_wav.is_file():
+            span = find_phrase_span(words, str(phrase), pos=word_pos)
+            if span:
+                t0, t1, word_pos = span
+                clip_t0 = (
+                    max(0.0, min(t0, float(sc["from"]))) if sc.get("from") is not None else t0
+                )
+                target_audio_dur = round(snapped_frames / fps + 0.15, 3)
+                dialogue_wav = (
+                    REPO
+                    / "remotion"
+                    / "public"
+                    / args.episode_id
+                    / "clips"
+                    / f"{scene_id}_dialogue.wav"
+                )
+                dialogue_wav.parent.mkdir(parents=True, exist_ok=True)
+                ffmpeg(
+                    "-ss",
+                    f"{clip_t0:.3f}",
+                    "-t",
+                    f"{max(0.5, t1 - clip_t0):.3f}",
+                    "-i",
+                    str(voice_wav),
+                    "-af",
+                    f"apad=whole_dur={target_audio_dur:.3f}",
+                    "-ar",
+                    "48000",
+                    "-ac",
+                    "1",
+                    str(dialogue_wav),
+                )
+            else:
+                print(f"    [clips] WARN: dialogue_phrase not found for {scene_id}: {phrase!r}")
+
         prompt = sc.get("motion_prompt") or sc.get("prompt")
         if not prompt:
             print(f"    [clips] WARN: {scene_id} has no prompt/motion_prompt — skipping")
@@ -131,13 +202,16 @@ def main() -> None:
 
         clip_rel = f"{args.episode_id}/clips/{scene_id}.mp4"
         clip_out = REPO / "remotion" / "public" / clip_rel
-        print(f"    [clips] {scene_id} ({dur:.2f}s) → {clip_rel}")
+        mode_tag = " [a2v]" if dialogue_wav else (" [start→end]" if end_img_path else "")
+        print(f"    [clips] {scene_id}{mode_tag} ({dur:.2f}s) → {clip_rel}")
         generate_scene_clip(
             prompt=prompt,
             output_path=clip_out,
             duration_sec=dur,
             seed=int(sc.get("seed") or lp.get("seed") or (100 + idx)),
             image_path=img_path if (img_path and img_path.is_file()) else None,
+            end_image_path=end_img_path if (end_img_path and end_img_path.is_file()) else None,
+            audio_path=dialogue_wav,
             model_id=str(lp.get("model") or ltx_cfg.get("model") or "dgrauet/ltx-2.3-mlx-q4"),
             width=int(lp.get("width") or 480),
             height=int(lp.get("height") or 832),

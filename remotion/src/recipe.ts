@@ -92,10 +92,12 @@ export type AiVideoProps = {
   clip_src?: string;           // "<episode>/clips/scene_00.mp4" (in public/)
   clip_duration_sec?: number;  // actual clip length in seconds (for smooth playbackRate stretch)
   image?: string;              // original keyframe path (e.g. style/<ch>/images/...)
+  end_image?: string;          // optional end keyframe path for start->end I2V
   image_public?: string;       // staged public/ path for Remotion <Img> fallback
   image_prompt?: string;
   prompt?: string;
   motion_prompt?: string;
+  dialogue_phrase?: string;    // spoken words sliced from voice.wav for ltx-2-mlx a2v
   chip?: string;               // top pill badge, e.g. "THE SECRET OF SINDOOR"
   ambient_volume?: number;     // 0 (muted, default) .. 1
   ken_burns?: boolean;         // subtle zoom push-in (default true)
@@ -110,10 +112,12 @@ export type AiVideoScene = {
   cue?: string;
   chip?: string;
   image?: string;
+  end_image?: string;
   image_public?: string;
   image_prompt?: string;
   prompt?: string;
   motion_prompt?: string;
+  dialogue_phrase?: string;
   clip_src?: string;
   clip_duration_sec?: number;
   seed?: number;
